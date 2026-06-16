@@ -13,9 +13,11 @@ def run_path_planning_demo() -> None:
     planner = UAVPathPlanner(config)
     result = planner.plan()
     figure_path = planner.save_visualization(result, OUTPUT_DIR / "path_planning_baseline.png")
+    html_path = planner.save_interactive_visualization(result, OUTPUT_DIR / "path_planning_visualization.html")
 
     print("无人机路径规划基线 demo 已完成。")
     print(f"结果图片：{figure_path}")
+    print(f"动态页面：{html_path}")
     print("规划指标：")
     labels = {
         "path_length": "路径长度",

@@ -8,6 +8,7 @@ overlap, and energy cost.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from heapq import heappop, heappush
 from math import hypot
@@ -21,6 +22,415 @@ from matplotlib.patches import Rectangle
 
 
 Point = tuple[int, int]
+
+
+_INTERACTIVE_HTML_TEMPLATE = """<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>城市高楼阵列墙体裂缝无人机巡检路径规划</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: "Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    }
+    .page {
+      width: min(1380px, calc(100vw - 40px));
+      margin: 24px auto;
+    }
+    .title {
+      margin: 0 0 18px;
+      text-align: center;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(680px, 1fr) 280px;
+      gap: 28px;
+      align-items: stretch;
+    }
+    .map-panel {
+      background: #eaf4ff;
+      border: 1px solid #cbd5e1;
+      padding: 16px;
+      min-height: 680px;
+    }
+    .info-panel {
+      padding: 18px 10px;
+    }
+    .section-title {
+      margin: 0 0 18px;
+      font-size: 26px;
+      font-weight: 800;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 17px;
+    }
+    .metric-row span { color: #64748b; }
+    .metric-row strong { font-weight: 500; }
+    .legend {
+      margin-top: 42px;
+      display: grid;
+      gap: 14px;
+      font-size: 17px;
+    }
+    .legend-item {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    .legend-line {
+      width: 38px;
+      height: 0;
+      border-top: 5px solid #2563eb;
+    }
+    .legend-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: #f59e0b;
+      justify-self: center;
+    }
+    .legend-start {
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: #16a34a;
+      justify-self: center;
+    }
+    .legend-end {
+      color: #dc2626;
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+      justify-self: center;
+    }
+    .legend-zone {
+      width: 26px;
+      height: 22px;
+      border: 2px solid #ef4444;
+      background: repeating-linear-gradient(135deg, #fee2e2 0 5px, transparent 5px 10px);
+      justify-self: center;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 96px 1fr 72px;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    button {
+      height: 38px;
+      border: 0;
+      background: #2563eb;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    input[type="range"] { width: 100%; accent-color: #2563eb; }
+    .status {
+      color: #475569;
+      font-size: 15px;
+      text-align: right;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #f8fbff;
+    }
+    .frame {
+      fill: #f8fbff;
+      stroke: #334155;
+      stroke-width: 0.28;
+    }
+    .grid-line {
+      stroke: #e2e8f0;
+      stroke-width: 0.12;
+    }
+    .building {
+      fill: #dbeafe;
+      stroke: #1d4ed8;
+      stroke-width: 0.22;
+    }
+    .limit-zone {
+      fill: url(#diagonalHatch);
+      stroke: #ef4444;
+      stroke-width: 0.22;
+    }
+    .building-label {
+      fill: #1e3a8a;
+      font-size: 2.1px;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      font-weight: 600;
+    }
+    .crack-point {
+      fill: #f59e0b;
+      stroke: #fff;
+      stroke-width: 0.35;
+    }
+    .crack-label {
+      fill: #92400e;
+      font-size: 1.9px;
+      font-weight: 600;
+    }
+    .route-full {
+      fill: none;
+      stroke: #93c5fd;
+      stroke-width: 0.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.65;
+    }
+    .route-passed {
+      fill: none;
+      stroke: #2563eb;
+      stroke-width: 0.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .route-node {
+      fill: #2563eb;
+      stroke: #fff;
+      stroke-width: 0.25;
+      opacity: 0.95;
+    }
+    .start {
+      fill: #16a34a;
+      stroke: #fff;
+      stroke-width: 0.4;
+    }
+    .goal {
+      fill: #dc2626;
+      stroke: #dc2626;
+      stroke-width: 0.25;
+    }
+    .point-label {
+      font-size: 2.0px;
+      font-weight: 700;
+    }
+    .start-label { fill: #166534; }
+    .goal-label { fill: #991b1b; }
+    .axis-label {
+      fill: #0f172a;
+      font-size: 2.4px;
+      font-weight: 600;
+    }
+    .uav-shadow {
+      fill: #0f172a;
+      opacity: 0.18;
+    }
+    .uav-body {
+      fill: #0ea5e9;
+      stroke: #075985;
+      stroke-width: 0.22;
+    }
+    .uav-rotor {
+      fill: #e0f2fe;
+      stroke: #0369a1;
+      stroke-width: 0.2;
+    }
+    .uav-arm {
+      stroke: #075985;
+      stroke-width: 0.28;
+      stroke-linecap: round;
+    }
+    .uav-label {
+      fill: #075985;
+      font-size: 1.8px;
+      font-weight: 700;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .map-panel { min-height: auto; }
+      .info-panel { padding-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1 class="title">城市高楼阵列墙体裂缝无人机巡检路径规划</h1>
+    <section class="layout">
+      <div>
+        <div class="map-panel">
+          <svg id="map" viewBox="0 0 __WIDTH__ __HEIGHT__" aria-label="无人机巡检路径动态可视化">
+            <defs>
+              <pattern id="diagonalHatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="3" height="3" fill="#fee2e2"></rect>
+                <line x1="0" y1="0" x2="0" y2="3" stroke="#ef4444" stroke-width="0.35"></line>
+              </pattern>
+            </defs>
+            <rect x="3" y="4" width="__INNER_WIDTH__" height="__INNER_HEIGHT__" class="frame"></rect>
+            __GRID_SVG__
+            __BUILDINGS_SVG__
+            __TARGETS_SVG__
+            <polyline points="__PATH_POINTS__" class="route-full"></polyline>
+            <polyline id="routePassed" points="" class="route-passed"></polyline>
+            <g id="routeNodes"></g>
+            <circle cx="__START_X__" cy="__START_Y__" r="1.45" class="start"></circle>
+            <text x="4" y="61" class="point-label start-label">A 起飞点</text>
+            <path d="M __GOAL_X__ __GOAL_Y__ l -1.3 -1.3 m 1.3 1.3 l 1.3 -1.3 m -1.3 1.3 l -1.3 1.3 m 1.3 -1.3 l 1.3 1.3" class="goal"></path>
+            <text x="86" y="61" class="point-label goal-label">B 降落点</text>
+            <text x="43" y="68" class="axis-label">城市平面 X 方向 / m</text>
+            <text x="-42" y="1.5" transform="rotate(-90)" class="axis-label">城市平面 Y 方向 / m</text>
+            <g id="uav" transform="translate(__START_X__ __START_Y__)">
+              <ellipse cx="0.25" cy="0.65" rx="2.2" ry="0.8" class="uav-shadow"></ellipse>
+              <line x1="-1.6" y1="-1.6" x2="1.6" y2="1.6" class="uav-arm"></line>
+              <line x1="-1.6" y1="1.6" x2="1.6" y2="-1.6" class="uav-arm"></line>
+              <circle cx="-1.9" cy="-1.9" r="0.75" class="uav-rotor"></circle>
+              <circle cx="1.9" cy="-1.9" r="0.75" class="uav-rotor"></circle>
+              <circle cx="-1.9" cy="1.9" r="0.75" class="uav-rotor"></circle>
+              <circle cx="1.9" cy="1.9" r="0.75" class="uav-rotor"></circle>
+              <circle cx="0" cy="0" r="0.95" class="uav-body"></circle>
+              <text x="2.8" y="-1.6" class="uav-label">无人机</text>
+            </g>
+          </svg>
+        </div>
+        <div class="controls">
+          <button id="playButton" type="button">播放</button>
+          <input id="progress" type="range" min="0" max="1000" value="0" />
+          <div id="status" class="status">0%</div>
+        </div>
+      </div>
+      <aside class="info-panel">
+        <h2 class="section-title">规划指标</h2>
+        __METRICS_HTML__
+        <div class="legend">
+          <h2 class="section-title">图例</h2>
+          <div class="legend-item"><span class="legend-dot"></span><span>墙体裂缝点</span></div>
+          <div class="legend-item"><span class="legend-line"></span><span>巡检飞行路径</span></div>
+          <div class="legend-item"><span class="legend-start"></span><span>起飞点 A</span></div>
+          <div class="legend-item"><span class="legend-end">✖</span><span>降落点 B</span></div>
+          <div class="legend-item"><span class="legend-zone"></span><span>楼体限飞边界</span></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <script>
+    const pathPoints = __PATH_JSON__;
+    const uav = document.getElementById("uav");
+    const routePassed = document.getElementById("routePassed");
+    const routeNodes = document.getElementById("routeNodes");
+    const playButton = document.getElementById("playButton");
+    const progressInput = document.getElementById("progress");
+    const statusText = document.getElementById("status");
+
+    const segmentLengths = [];
+    let totalLength = 0;
+    for (let i = 1; i < pathPoints.length; i += 1) {
+      const [x0, y0] = pathPoints[i - 1];
+      const [x1, y1] = pathPoints[i];
+      const length = Math.hypot(x1 - x0, y1 - y0);
+      segmentLengths.push(length);
+      totalLength += length;
+    }
+
+    pathPoints.forEach(([x, y], index) => {
+      if (index === 0 || index === pathPoints.length - 1) return;
+      const node = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      node.setAttribute("cx", x);
+      node.setAttribute("cy", y);
+      node.setAttribute("r", "0.65");
+      node.setAttribute("class", "route-node");
+      routeNodes.appendChild(node);
+    });
+
+    const durationMs = Math.max(9000, totalLength * 80);
+    let playing = false;
+    let startTime = 0;
+    let progress = 0;
+    let animationId = null;
+
+    function getStateAt(progressValue) {
+      const targetDistance = totalLength * progressValue;
+      let travelled = 0;
+      const passed = [pathPoints[0]];
+
+      for (let i = 1; i < pathPoints.length; i += 1) {
+        const segmentLength = segmentLengths[i - 1];
+        const start = pathPoints[i - 1];
+        const end = pathPoints[i];
+
+        if (travelled + segmentLength >= targetDistance) {
+          const ratio = segmentLength === 0 ? 0 : (targetDistance - travelled) / segmentLength;
+          const x = start[0] + (end[0] - start[0]) * ratio;
+          const y = start[1] + (end[1] - start[1]) * ratio;
+          const angle = Math.atan2(end[1] - start[1], end[0] - start[0]) * 180 / Math.PI;
+          passed.push([x, y]);
+          return { x, y, angle, passed };
+        }
+
+        travelled += segmentLength;
+        passed.push(end);
+      }
+
+      const last = pathPoints[pathPoints.length - 1];
+      return { x: last[0], y: last[1], angle: 0, passed: pathPoints };
+    }
+
+    function render(progressValue) {
+      progress = Math.max(0, Math.min(1, progressValue));
+      const state = getStateAt(progress);
+      uav.setAttribute("transform", `translate(${state.x} ${state.y}) rotate(${state.angle})`);
+      routePassed.setAttribute("points", state.passed.map(([x, y]) => `${x},${y}`).join(" "));
+      progressInput.value = Math.round(progress * 1000);
+      statusText.textContent = `${Math.round(progress * 100)}%`;
+      if (progress >= 1) {
+        playing = false;
+        playButton.textContent = "重播";
+        cancelAnimationFrame(animationId);
+      }
+    }
+
+    function tick(now) {
+      if (!playing) return;
+      const elapsed = now - startTime;
+      render(elapsed / durationMs);
+      animationId = requestAnimationFrame(tick);
+    }
+
+    playButton.addEventListener("click", () => {
+      if (playing) {
+        playing = false;
+        playButton.textContent = "继续";
+        cancelAnimationFrame(animationId);
+        return;
+      }
+      if (progress >= 1) render(0);
+      playing = true;
+      playButton.textContent = "暂停";
+      startTime = performance.now() - progress * durationMs;
+      animationId = requestAnimationFrame(tick);
+    });
+
+    progressInput.addEventListener("input", () => {
+      playing = false;
+      playButton.textContent = progress >= 1 ? "重播" : "播放";
+      cancelAnimationFrame(animationId);
+      render(Number(progressInput.value) / 1000);
+    });
+
+    render(0);
+  </script>
+</body>
+</html>
+"""
 
 
 @dataclass(frozen=True)
@@ -186,6 +596,75 @@ class UAVPathPlanner:
 
         fig.savefig(output_path, dpi=180)
         plt.close(fig)
+        return output_path
+
+    def save_interactive_visualization(self, result: PlanningResult, output_path: str | Path) -> Path:
+        """Save a browser-based visualization that animates the UAV route."""
+        output_path = Path(output_path)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+
+        metric_rows = [
+            ("路径长度", f"{result.metrics.path_length:.1f} m"),
+            ("转向次数", f"{result.metrics.turns} 次"),
+            ("重点覆盖", f"{result.metrics.target_coverage:.1%}"),
+            ("影像重叠率", f"{result.metrics.image_overlap_rate:.1%}"),
+            ("预计耗电", f"{result.metrics.energy_cost:.1f}"),
+            ("剩余电量", f"{result.metrics.battery_remaining:.1f}"),
+        ]
+        metrics_html = "\n".join(
+            f'<div class="metric-row"><span>{label}</span><strong>{value}</strong></div>'
+            for label, value in metric_rows
+        )
+
+        buildings_svg = []
+        for index, (x0, y0, x1, y1) in enumerate(self._building_blocks(), start=1):
+            width = x1 - x0
+            height = y1 - y0
+            buildings_svg.append(
+                f'<rect x="{x0 - 1}" y="{y0 - 1}" width="{width + 2}" height="{height + 2}" '
+                'class="limit-zone" />'
+            )
+            buildings_svg.append(
+                f'<rect x="{x0}" y="{y0}" width="{width}" height="{height}" class="building" />'
+            )
+            buildings_svg.append(
+                f'<text x="{(x0 + x1) / 2}" y="{(y0 + y1) / 2 + 1}" class="building-label">'
+                f"楼体{index}</text>"
+            )
+
+        targets_svg = []
+        for index, (x, y) in enumerate(result.inspection_targets, start=1):
+            targets_svg.append(f'<circle cx="{x}" cy="{y}" r="1.25" class="crack-point" />')
+            targets_svg.append(f'<text x="{x + 1.4}" y="{y - 1.2}" class="crack-label">裂缝{index}</text>')
+
+        grid_svg = []
+        for x in range(10, self.config.grid_width, 10):
+            grid_svg.append(f'<line x1="{x}" y1="4" x2="{x}" y2="{self.config.grid_height - 4}" class="grid-line" />')
+        for y in range(10, self.config.grid_height, 10):
+            grid_svg.append(f'<line x1="3" y1="{y}" x2="{self.config.grid_width - 3}" y2="{y}" class="grid-line" />')
+
+        path_points = " ".join(f"{x},{y}" for x, y in result.path)
+        html = _INTERACTIVE_HTML_TEMPLATE
+        replacements = {
+            "__WIDTH__": str(self.config.grid_width),
+            "__HEIGHT__": str(self.config.grid_height),
+            "__INNER_WIDTH__": str(self.config.grid_width - 6),
+            "__INNER_HEIGHT__": str(self.config.grid_height - 8),
+            "__GRID_SVG__": "\n".join(grid_svg),
+            "__BUILDINGS_SVG__": "\n".join(buildings_svg),
+            "__TARGETS_SVG__": "\n".join(targets_svg),
+            "__PATH_POINTS__": path_points,
+            "__START_X__": str(self.config.start[0]),
+            "__START_Y__": str(self.config.start[1]),
+            "__GOAL_X__": str(self.config.goal[0]),
+            "__GOAL_Y__": str(self.config.goal[1]),
+            "__PATH_JSON__": json.dumps(result.path, ensure_ascii=False),
+            "__METRICS_HTML__": metrics_html,
+        }
+        for key, value in replacements.items():
+            html = html.replace(key, value)
+
+        output_path.write_text(html, encoding="utf-8")
         return output_path
 
     def _generate_inspection_targets(self, grid: np.ndarray) -> list[Point]:

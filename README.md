@@ -1,0 +1,205 @@
+# UAV Crack Inspection
+
+面向桥梁、高层建筑等结构表面的无人机裂缝巡检原型项目。当前阶段重点先完成无人机路径规划与可视化演示，后续继续补充裂缝检测、损伤量化、三维定位与多源数据融合模块。
+
+## 项目目标
+
+本项目希望形成一个研究生毕设级别的无人机结构损伤检测系统原型，核心目标包括：
+
+1. 无人机巡检路径规划：在建筑、桥梁等结构场景中，根据起飞点、降落点、楼体/障碍物、裂缝检测点规划安全飞行路径。
+2. 裂缝区域识别：基于图像分割模型识别桥梁或高层建筑表面的裂缝区域。
+3. 损伤量化分析：计算裂缝长度、面积、宽度估计、覆盖率等指标，为后续安全评级提供数据。
+4. 三维空间定位：把二维裂缝检测结果映射到点云或三维模型中，实现损伤在整体结构中的定位。
+5. 可视化输出：生成路径规划、裂缝检测、损伤定位等可直接展示的结果图或交互页面。
+
+## 当前完成状态
+
+当前版本已经完成一个小目标：城市高楼阵列场景下的无人机墙体裂缝巡检路径规划基线。
+
+已完成内容：
+
+- 构建城市高楼阵列二维场景。
+- 将楼体建模为不可穿越的限飞/避障区域。
+- 将裂缝点放置在楼体边缘墙体附近。
+- 使用 A* 算法规划从起飞点到多个裂缝点再到降落点的巡检路径。
+- 对路径进行平滑压缩，使路径更接近真实无人机航线。
+- 计算路径长度、转向次数、重点覆盖率、影像重叠率、预计耗电、剩余电量等指标。
+- 生成静态结果图。
+- 生成动态 HTML 可视化页面，可播放无人机沿路径移动的过程。
+
+当前阶段可作为版本：
+
+```text
+v0.1.0 城市高楼阵列裂缝巡检路径规划可视化基线
+```
+
+## 文件结构说明
+
+```text
+uav_crack_inspection/
+├── README.md
+├── requirements.txt
+├── src/
+│   ├── main.py
+│   ├── config.py
+│   ├── core/
+│   │   ├── crack_detector.py
+│   │   └── path_planner.py
+│   ├── mapping/
+│   │   └── localizer.py
+│   └── utils/
+│       ├── file_io.py
+│       └── visualizer.py
+├── ros2_ws/
+│   └── src/
+│       ├── px4_msgs/
+│       └── uav_vision_node/
+├── data/
+├── output/
+└── .gitignore
+```
+
+主要文件说明：
+
+| 文件/目录 | 作用 |
+| --- | --- |
+| `README.md` | 项目说明、运行方法、版本归档说明 |
+| `requirements.txt` | 普通 Python 演示环境依赖 |
+| `src/main.py` | 当前 demo 运行入口 |
+| `src/config.py` | 项目配置，例如地图尺寸、起飞点、降落点、电量参数 |
+| `src/core/path_planner.py` | 当前已完成的路径规划核心代码，包括 A*、路径平滑、指标计算、静态图和动态 HTML 输出 |
+| `src/core/crack_detector.py` | 预留：后续裂缝检测/分割模型代码 |
+| `src/mapping/localizer.py` | 预留：后续二维裂缝结果到三维模型/点云的定位代码 |
+| `src/utils/file_io.py` | 预留：后续文件读取、结果保存工具 |
+| `src/utils/visualizer.py` | 预留：后续统一可视化工具 |
+| `ros2_ws/src/uav_vision_node/` | ROS2 节点代码，后续用于接入无人机控制或仿真 |
+| `ros2_ws/src/px4_msgs/` | PX4 ROS2 消息依赖，当前作为 Git submodule 管理 |
+| `data/` | 本地数据目录，不建议直接上传大数据集 |
+| `output/` | 运行后生成的图片和 HTML 结果，默认不提交到 Git |
+
+## 如何运行
+
+建议使用项目独立的 `.venv`，不要混用模型训练环境。
+
+```bash
+cd /home/gty/Projects/uav_crack_inspection
+
+# 如果还在 conda 环境中，先退出。必要时执行两次
+conda deactivate
+conda deactivate
+
+# 创建并激活普通 Python 环境
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 安装依赖
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+# 运行 demo
+python src/main.py
+```
+
+运行后会生成：
+
+```text
+output/path_planning_baseline.png
+output/path_planning_visualization.html
+```
+
+其中：
+
+- `path_planning_baseline.png` 是静态路径规划结果图。
+- `path_planning_visualization.html` 是动态可视化页面，可以播放无人机移动过程。
+
+## 当前算法说明
+
+当前路径规划模块的基本流程：
+
+```text
+构建城市高楼阵列地图
+-> 标记楼体限飞边界
+-> 设置墙体裂缝巡检点
+-> 使用 A* 搜索分段路径
+-> 对路径进行平滑压缩
+-> 计算路径和电量等指标
+-> 输出静态图和动态页面
+```
+
+当前优化点：
+
+- 楼体限飞建模：楼体不只是普通障碍物，而是带安全边界的不可穿越区域。
+- 多点巡检：路径不是简单 A 到 B，而是从起飞点出发，覆盖多个墙体裂缝点后再降落。
+- 路径平滑：A* 搜索得到的格点路径会被压缩成更接近无人机实际飞行的折线路径。
+- 多指标输出：同时给出路径长度、转向次数、覆盖率、重叠率和电量估计。
+- 动态可视化：通过 HTML 页面展示无人机沿路径移动的过程。
+
+## Git 版本归档方法
+
+为了避免后续写错代码不好恢复，建议每完成一个小目标就做一次提交，并给关键阶段打版本标签。
+
+日常保存：
+
+```bash
+git status
+git add .
+git commit -m "说明这次完成了什么"
+git push
+```
+
+例如当前阶段可以提交为：
+
+```bash
+git add .
+git commit -m "完善项目说明并完成路径规划动态可视化"
+git push
+```
+
+发布阶段版本：
+
+```bash
+git tag -a v0.1.0 -m "城市高楼阵列裂缝巡检路径规划可视化基线"
+git push origin v0.1.0
+```
+
+以后如果代码写错了，可以查看历史：
+
+```bash
+git log --oneline
+```
+
+临时回到某个旧版本查看：
+
+```bash
+git checkout <commit_id>
+```
+
+查看完回到主分支：
+
+```bash
+git checkout main
+```
+
+如果只是想撤销还没有提交的本地修改，先看有哪些改动：
+
+```bash
+git status
+```
+
+撤销某个文件的本地修改：
+
+```bash
+git restore 文件路径
+```
+
+注意：`git restore` 会丢弃未提交修改，执行前要确认这些内容确实不要了。
+
+## 后续开发计划
+
+下一阶段建议按以下顺序推进：
+
+1. 完善路径规划模块：加入更多约束，例如飞行高度、安全距离、拍摄角度、电量阈值。
+2. 实现裂缝图像分割 baseline：搭建 U-Net 或 Attention U-Net 数据读取、训练、预测流程。
+3. 实现裂缝量化：根据分割结果计算裂缝面积、长度、宽度估计和等级。
+4. 接入三维定位：将二维裂缝检测结果映射到点云或三维模型中。
+5. 接入 ROS2/Gazebo：把路径规划结果转换为无人机可执行航点或仿真轨迹。
