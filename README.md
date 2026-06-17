@@ -1,6 +1,6 @@
 # UAV Crack Inspection
 
-面向桥梁、高层建筑等结构表面的无人机裂缝巡检原型项目。当前阶段重点先完成无人机路径规划与可视化演示，后续继续补充裂缝检测、损伤量化、三维定位与多源数据融合模块。
+面向桥梁、高层建筑等结构表面的无人机裂缝巡检原型项目。当前阶段已经完成路径规划可视化基线，以及真实裂缝图片数据接入、裂缝检测与量化基线。后续继续补充深度学习分割、三维定位与多源数据融合模块。
 
 ## 项目目标
 
@@ -14,7 +14,7 @@
 
 ## 当前完成状态
 
-当前版本已经完成一个小目标：城市高楼阵列场景下的无人机墙体裂缝巡检路径规划基线。
+当前版本已经完成第二个小目标：真实墙体/混凝土裂缝图片接入，以及裂缝检测与量化基线。
 
 已完成内容：
 
@@ -26,8 +26,19 @@
 - 计算路径长度、转向次数、重点覆盖率、影像重叠率、预计耗电、剩余电量等指标。
 - 生成静态结果图。
 - 生成动态 HTML 可视化页面，可播放无人机沿路径移动的过程。
+- 下载并整理 4 张真实墙体/混凝土裂缝图片，统一存放在 `data/images/raw/wall_cracks/`。
+- 记录真实图片来源、许可和下载链接，统一存放在 `data/manifests/image_sources.csv`。
+- 实现传统图像处理版裂缝检测 baseline。
+- 输出裂缝二值掩膜、裂缝骨架、检测叠加图和量化指标。
+- 支持批量生成 4 张真实图片的检测返回样例。
 
 当前阶段可作为版本：
+
+```text
+v0.2.0 真实裂缝图片接入与裂缝检测量化基线
+```
+
+历史阶段：
 
 ```text
 v0.1.0 城市高楼阵列裂缝巡检路径规划可视化基线
@@ -55,7 +66,16 @@ uav_crack_inspection/
 │       ├── px4_msgs/
 │       └── uav_vision_node/
 ├── data/
+│   ├── README.md
+│   ├── images/
+│   │   └── raw/
+│   │       └── wall_cracks/
+│   └── manifests/
+│       └── image_sources.csv
 ├── output/
+├── scripts/
+│   ├── download_sample_crack_images.py
+│   └── generate_crack_sample_outputs.py
 └── .gitignore
 ```
 
@@ -68,14 +88,17 @@ uav_crack_inspection/
 | `src/main.py` | 当前 demo 运行入口 |
 | `src/config.py` | 项目配置，例如地图尺寸、起飞点、降落点、电量参数 |
 | `src/core/path_planner.py` | 当前已完成的路径规划核心代码，包括 A*、路径平滑、指标计算、静态图和动态 HTML 输出 |
-| `src/core/crack_detector.py` | 预留：后续裂缝检测/分割模型代码 |
+| `src/core/crack_detector.py` | 裂缝检测与量化核心代码，包括自动样例图、掩膜提取、骨架化和指标计算 |
 | `src/mapping/localizer.py` | 预留：后续二维裂缝结果到三维模型/点云的定位代码 |
 | `src/utils/file_io.py` | 预留：后续文件读取、结果保存工具 |
-| `src/utils/visualizer.py` | 预留：后续统一可视化工具 |
+| `src/utils/visualizer.py` | 裂缝检测结果中文可视化输出 |
 | `ros2_ws/src/uav_vision_node/` | ROS2 节点代码，后续用于接入无人机控制或仿真 |
 | `ros2_ws/src/px4_msgs/` | PX4 ROS2 消息依赖，当前作为 Git submodule 管理 |
-| `data/` | 本地数据目录，不建议直接上传大数据集 |
+| `data/images/raw/wall_cracks/` | 真实墙体/混凝土裂缝图片 |
+| `data/manifests/image_sources.csv` | 图片来源、许可和下载链接说明 |
 | `output/` | 运行后生成的图片和 HTML 结果，默认不提交到 Git |
+| `scripts/download_sample_crack_images.py` | 下载真实裂缝样例图片并生成来源清单 |
+| `scripts/generate_crack_sample_outputs.py` | 批量生成真实裂缝图片的检测返回样例 |
 
 ## 如何运行
 
@@ -105,12 +128,26 @@ python src/main.py
 ```text
 output/path_planning_baseline.png
 output/path_planning_visualization.html
+output/crack_detection_baseline.png
 ```
 
 其中：
 
 - `path_planning_baseline.png` 是静态路径规划结果图。
 - `path_planning_visualization.html` 是动态可视化页面，可以播放无人机移动过程。
+- `crack_detection_baseline.png` 是默认真实裂缝图片的检测与量化结果图。
+
+批量生成 4 张真实图片的检测返回样例：
+
+```bash
+python scripts/generate_crack_sample_outputs.py
+```
+
+输出目录：
+
+```text
+output/crack_detection_samples/
+```
 
 ## 当前算法说明
 
@@ -134,6 +171,25 @@ output/path_planning_visualization.html
 - 多指标输出：同时给出路径长度、转向次数、覆盖率、重叠率和电量估计。
 - 动态可视化：通过 HTML 页面展示无人机沿路径移动的过程。
 
+裂缝检测模块的基本流程：
+
+```text
+读取真实墙体/混凝土裂缝图片
+-> 灰度化与背景估计
+-> 提取暗色细长裂缝候选区域
+-> 过滤小噪点和非裂缝形态区域
+-> 骨架化提取裂缝中心线
+-> 计算面积、长度、宽度、连通裂缝数和损伤等级
+-> 输出中文可视化结果图
+```
+
+当前裂缝检测说明：
+
+- 当前是传统图像处理 baseline，不依赖训练模型。
+- 真实复杂墙面会存在误检，属于预期现象。
+- 后续计划用 U-Net/Attention U-Net 替换该 baseline，提高复杂背景下的裂缝分割精度。
+- 当前版本的价值是先打通“图片数据 -> 检测 -> 量化 -> 可视化输出”的完整流程。
+
 ## Git 版本归档方法
 
 为了避免后续写错代码不好恢复，建议每完成一个小目标就做一次提交，并给关键阶段打版本标签。
@@ -151,15 +207,15 @@ git push
 
 ```bash
 git add .
-git commit -m "完善项目说明并完成路径规划动态可视化"
+git commit -m "发布v0.2.0真实裂缝图片接入与检测量化基线"
 git push
 ```
 
 发布阶段版本：
 
 ```bash
-git tag -a v0.1.0 -m "城市高楼阵列裂缝巡检路径规划可视化基线"
-git push origin v0.1.0
+git tag -a v0.2.0 -m "真实裂缝图片接入与裂缝检测量化基线"
+git push origin v0.2.0
 ```
 
 以后如果代码写错了，可以查看历史：
@@ -198,8 +254,9 @@ git restore 文件路径
 
 下一阶段建议按以下顺序推进：
 
-1. 完善路径规划模块：加入更多约束，例如飞行高度、安全距离、拍摄角度、电量阈值。
-2. 实现裂缝图像分割 baseline：搭建 U-Net 或 Attention U-Net 数据读取、训练、预测流程。
-3. 实现裂缝量化：根据分割结果计算裂缝面积、长度、宽度估计和等级。
+1. 将传统裂缝检测 baseline 替换为 U-Net 或 Attention U-Net 分割模型。
+2. 整理公开裂缝数据集，建立训练集、验证集和测试集目录规范。
+3. 完善裂缝量化规则，把像素指标转换为实际尺寸估计。
 4. 接入三维定位：将二维裂缝检测结果映射到点云或三维模型中。
-5. 接入 ROS2/Gazebo：把路径规划结果转换为无人机可执行航点或仿真轨迹。
+5. 完善路径规划模块：加入飞行高度、安全距离、拍摄角度、电量阈值等约束。
+6. 接入 ROS2/Gazebo：把路径规划结果转换为无人机可执行航点或仿真轨迹。

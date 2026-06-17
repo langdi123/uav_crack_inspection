@@ -5,7 +5,9 @@ from __future__ import annotations
 from dataclasses import asdict
 
 from config import DEFAULT_PLANNER_CONFIG, OUTPUT_DIR
+from core.crack_detector import CrackDetector
 from core.path_planner import PlannerConfig, UAVPathPlanner
+from utils.visualizer import save_crack_detection_visualization
 
 
 def run_path_planning_demo() -> None:
@@ -36,5 +38,47 @@ def run_path_planning_demo() -> None:
             print(f"  {label}: {value}")
 
 
+def run_crack_detection_demo() -> None:
+    detector = CrackDetector()
+    raw_image_dir = OUTPUT_DIR.parent / "data" / "images" / "raw" / "wall_cracks"
+    real_images = sorted(
+        [
+            path
+            for path in raw_image_dir.glob("*")
+            if path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+        ]
+    )
+    preferred_image = raw_image_dir / "concrete_retaining_wall_vertical_crack_04.jpg"
+    if preferred_image.exists():
+        sample_path = preferred_image
+    else:
+        sample_path = real_images[0] if real_images else detector.ensure_demo_image(OUTPUT_DIR / "sample_concrete_crack.png")
+    result = detector.detect(sample_path)
+    figure_path = save_crack_detection_visualization(
+        result,
+        OUTPUT_DIR / "crack_detection_baseline.png",
+    )
+
+    print("\n裂缝检测与量化基线 demo 已完成。")
+    print(f"输入图片：{sample_path}")
+    print(f"结果图片：{figure_path}")
+    print("裂缝指标：")
+    labels = {
+        "area_px": "裂缝面积",
+        "length_px": "骨架长度",
+        "average_width_px": "平均宽度",
+        "max_width_px": "最大宽度",
+        "component_count": "连通裂缝数",
+        "severity_level": "损伤等级",
+    }
+    for key, value in asdict(result.metrics).items():
+        label = labels.get(key, key)
+        if isinstance(value, float):
+            print(f"  {label}: {value:.4f}")
+        else:
+            print(f"  {label}: {value}")
+
+
 if __name__ == "__main__":
     run_path_planning_demo()
+    run_crack_detection_demo()
