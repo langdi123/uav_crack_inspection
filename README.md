@@ -35,12 +35,13 @@
 当前阶段可作为版本：
 
 ```text
-v0.3.0 墙体裂缝数据集目录规范与样例集
+v0.3.1 墙体/建筑裂缝训练集扩充脚本
 ```
 
 历史阶段：
 
 ```text
+v0.3.0 墙体裂缝数据集目录规范与样例集
 v0.2.0 真实裂缝图片接入与裂缝检测量化基线
 v0.1.0 城市高楼阵列裂缝巡检路径规划可视化基线
 ```
@@ -79,7 +80,8 @@ uav_crack_inspection/
 ├── scripts/
 │   ├── download_sample_crack_images.py
 │   ├── generate_crack_sample_outputs.py
-│   └── prepare_wall_crack_dataset.py
+│   ├── prepare_wall_crack_dataset.py
+│   └── import_metu_building_crack_dataset.py
 └── .gitignore
 ```
 
@@ -103,11 +105,13 @@ uav_crack_inspection/
 | `data/datasets/wall_crack/manifests/wall_crack_samples.csv` | 当前墙体裂缝样例数据集索引 |
 | `data/datasets/wall_crack/raw/sdnet2018/CW` | 预留：SDNET2018 墙体裂缝图目录 |
 | `data/datasets/wall_crack/raw/sdnet2018/UW` | 预留：SDNET2018 墙体无裂缝图目录 |
+| `data/datasets/wall_crack/raw/metu_building_cracks/` | 预留：METU 建筑混凝土裂缝分类数据集导入目录 |
 | `data/manifests/image_sources.csv` | 图片来源、许可和下载链接说明 |
 | `output/` | 运行后生成的图片和 HTML 结果，默认不提交到 Git |
 | `scripts/download_sample_crack_images.py` | 下载真实裂缝样例图片并生成来源清单 |
 | `scripts/generate_crack_sample_outputs.py` | 批量生成真实裂缝图片的检测返回样例 |
 | `scripts/prepare_wall_crack_dataset.py` | 整理墙体裂缝数据集目录并生成 manifest |
+| `scripts/import_metu_building_crack_dataset.py` | 导入 METU 建筑混凝土裂缝大数据集 |
 
 ## 如何运行
 
@@ -177,6 +181,29 @@ data/datasets/wall_crack/manifests/wall_crack_samples.csv
 data/datasets/wall_crack/manifests/dataset_sources.csv
 ```
 
+导入 METU 建筑混凝土裂缝数据集：
+
+```bash
+python scripts/import_metu_building_crack_dataset.py \
+  --archive data/downloads/metu_building_cracks/Positive.zip \
+  --archive data/downloads/metu_building_cracks/Negative.zip
+```
+
+如果已经解压：
+
+```bash
+python scripts/import_metu_building_crack_dataset.py \
+  --source-dir data/downloads/metu_building_cracks/
+```
+
+该脚本会生成：
+
+```text
+data/datasets/wall_crack/raw/metu_building_cracks/crack/
+data/datasets/wall_crack/raw/metu_building_cracks/no_crack/
+data/datasets/wall_crack/manifests/metu_building_cracks.csv
+```
+
 ## 当前算法说明
 
 当前路径规划模块的基本流程：
@@ -233,6 +260,11 @@ data/datasets/wall_crack/
 - `public_wall_cracks`: 4 张真实墙体/混凝土裂缝样例图。
 - `sdnet2018/CW`: 预留，后续放入 SDNET2018 cracked wall 图片。
 - `sdnet2018/UW`: 预留，后续放入 SDNET2018 uncracked wall 图片。
+- `metu_building_cracks`: 预留，后续导入 METU 建筑混凝土裂缝分类数据集。
+
+推荐扩充数据源：
+
+- Concrete Crack Images for Classification: METU 校园建筑混凝土表面图片，包含 Positive/Negative 两类，适合做建筑/墙体裂缝分类训练数据。
 
 分类任务目录：
 
@@ -271,15 +303,15 @@ git push
 
 ```bash
 git add .
-git commit -m "发布v0.3.0墙体裂缝数据集目录规范与样例集"
+git commit -m "发布v0.3.1墙体建筑裂缝训练集扩充脚本"
 git push
 ```
 
 发布阶段版本：
 
 ```bash
-git tag -a v0.3.0 -m "墙体裂缝数据集目录规范与样例集"
-git push origin v0.3.0
+git tag -a v0.3.1 -m "墙体建筑裂缝训练集扩充脚本"
+git push origin v0.3.1
 ```
 
 以后如果代码写错了，可以查看历史：

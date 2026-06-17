@@ -10,6 +10,10 @@ env/
 
 # Local data and generated outputs
 data/wheels/
+data/datasets/wall_crack/raw/metu_building_cracks/
+data/datasets/wall_crack/classification/
+data/datasets/wall_crack/segmentation/images/
+data/datasets/wall_crack/segmentation/masks_pseudo/
 output/
 *.log
 

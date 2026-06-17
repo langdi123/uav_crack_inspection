@@ -2,3 +2,4 @@ dataset,status,scope,location,note
 public_wall_cracks,included,真实墙体/混凝土裂缝样例图,data/datasets/wall_crack/raw/public_wall_cracks/crack,来源见 data/manifests/image_sources.csv
 SDNET2018_CW,planned,cracked wall images,data/datasets/wall_crack/raw/sdnet2018/CW,下载 SDNET2018 后放入该目录
 SDNET2018_UW,planned,uncracked wall images,data/datasets/wall_crack/raw/sdnet2018/UW,下载 SDNET2018 后放入该目录
+METU_building_concrete_cracks,planned_external_download,building concrete surface crack / no-crack classification images,data/datasets/wall_crack/raw/metu_building_cracks,"Concrete Crack Images for Classification, Mendeley Data, CC BY 4.0, https://data.mendeley.com/datasets/5y9wdsg2zt/2"
