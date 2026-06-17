@@ -1,0 +1,5 @@
+path,label,split,source
+data/datasets/wall_crack/raw/public_wall_cracks/crack/concrete_rebar_corrosion_crack_03.jpg,crack,val,public_wall_cracks
+data/datasets/wall_crack/raw/public_wall_cracks/crack/concrete_retaining_wall_vertical_crack_04.jpg,crack,val,public_wall_cracks
+data/datasets/wall_crack/raw/public_wall_cracks/crack/wall_crack_44892_02.jpg,crack,test,public_wall_cracks
+data/datasets/wall_crack/raw/public_wall_cracks/crack/wall_crack_newbridge_01.jpg,crack,train,public_wall_cracks

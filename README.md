@@ -35,12 +35,13 @@
 当前阶段可作为版本：
 
 ```text
-v0.2.0 真实裂缝图片接入与裂缝检测量化基线
+v0.3.0 墙体裂缝数据集目录规范与样例集
 ```
 
 历史阶段：
 
 ```text
+v0.2.0 真实裂缝图片接入与裂缝检测量化基线
 v0.1.0 城市高楼阵列裂缝巡检路径规划可视化基线
 ```
 
@@ -70,12 +71,15 @@ uav_crack_inspection/
 │   ├── images/
 │   │   └── raw/
 │   │       └── wall_cracks/
+│   ├── datasets/
+│   │   └── wall_crack/
 │   └── manifests/
 │       └── image_sources.csv
 ├── output/
 ├── scripts/
 │   ├── download_sample_crack_images.py
-│   └── generate_crack_sample_outputs.py
+│   ├── generate_crack_sample_outputs.py
+│   └── prepare_wall_crack_dataset.py
 └── .gitignore
 ```
 
@@ -95,10 +99,15 @@ uav_crack_inspection/
 | `ros2_ws/src/uav_vision_node/` | ROS2 节点代码，后续用于接入无人机控制或仿真 |
 | `ros2_ws/src/px4_msgs/` | PX4 ROS2 消息依赖，当前作为 Git submodule 管理 |
 | `data/images/raw/wall_cracks/` | 真实墙体/混凝土裂缝图片 |
+| `data/datasets/wall_crack/` | 墙体/建筑裂缝数据集规范目录，面向后续训练 |
+| `data/datasets/wall_crack/manifests/wall_crack_samples.csv` | 当前墙体裂缝样例数据集索引 |
+| `data/datasets/wall_crack/raw/sdnet2018/CW` | 预留：SDNET2018 墙体裂缝图目录 |
+| `data/datasets/wall_crack/raw/sdnet2018/UW` | 预留：SDNET2018 墙体无裂缝图目录 |
 | `data/manifests/image_sources.csv` | 图片来源、许可和下载链接说明 |
 | `output/` | 运行后生成的图片和 HTML 结果，默认不提交到 Git |
 | `scripts/download_sample_crack_images.py` | 下载真实裂缝样例图片并生成来源清单 |
 | `scripts/generate_crack_sample_outputs.py` | 批量生成真实裂缝图片的检测返回样例 |
+| `scripts/prepare_wall_crack_dataset.py` | 整理墙体裂缝数据集目录并生成 manifest |
 
 ## 如何运行
 
@@ -149,6 +158,25 @@ python scripts/generate_crack_sample_outputs.py
 output/crack_detection_samples/
 ```
 
+整理墙体裂缝数据集目录：
+
+```bash
+python scripts/prepare_wall_crack_dataset.py
+```
+
+当前会把 `data/images/raw/wall_cracks/` 中的真实墙体/混凝土裂缝图片整理到：
+
+```text
+data/datasets/wall_crack/raw/public_wall_cracks/crack/
+```
+
+并生成：
+
+```text
+data/datasets/wall_crack/manifests/wall_crack_samples.csv
+data/datasets/wall_crack/manifests/dataset_sources.csv
+```
+
 ## 当前算法说明
 
 当前路径规划模块的基本流程：
@@ -190,6 +218,42 @@ output/crack_detection_samples/
 - 后续计划用 U-Net/Attention U-Net 替换该 baseline，提高复杂背景下的裂缝分割精度。
 - 当前版本的价值是先打通“图片数据 -> 检测 -> 量化 -> 可视化输出”的完整流程。
 
+## 数据集规范
+
+当前主数据集目录：
+
+```text
+data/datasets/wall_crack/
+```
+
+该目录只面向墙体、混凝土墙、高楼外立面、挡墙、砖墙、桥梁侧墙/桥墩等结构表面裂缝，不把路面裂缝作为主数据。
+
+当前已整理：
+
+- `public_wall_cracks`: 4 张真实墙体/混凝土裂缝样例图。
+- `sdnet2018/CW`: 预留，后续放入 SDNET2018 cracked wall 图片。
+- `sdnet2018/UW`: 预留，后续放入 SDNET2018 uncracked wall 图片。
+
+分类任务目录：
+
+```text
+data/datasets/wall_crack/classification/train/crack
+data/datasets/wall_crack/classification/train/no_crack
+data/datasets/wall_crack/classification/val/crack
+data/datasets/wall_crack/classification/val/no_crack
+data/datasets/wall_crack/classification/test/crack
+data/datasets/wall_crack/classification/test/no_crack
+```
+
+分割任务目录：
+
+```text
+data/datasets/wall_crack/segmentation/images/
+data/datasets/wall_crack/segmentation/masks_pseudo/
+```
+
+如果没有人工像素级 mask，先使用 `masks_pseudo/` 存放传统算法生成的伪标签。后续训练 U-Net 时，应优先替换为人工标注或公开像素级标注。
+
 ## Git 版本归档方法
 
 为了避免后续写错代码不好恢复，建议每完成一个小目标就做一次提交，并给关键阶段打版本标签。
@@ -207,15 +271,15 @@ git push
 
 ```bash
 git add .
-git commit -m "发布v0.2.0真实裂缝图片接入与检测量化基线"
+git commit -m "发布v0.3.0墙体裂缝数据集目录规范与样例集"
 git push
 ```
 
 发布阶段版本：
 
 ```bash
-git tag -a v0.2.0 -m "真实裂缝图片接入与裂缝检测量化基线"
-git push origin v0.2.0
+git tag -a v0.3.0 -m "墙体裂缝数据集目录规范与样例集"
+git push origin v0.3.0
 ```
 
 以后如果代码写错了，可以查看历史：
