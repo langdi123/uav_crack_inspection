@@ -1,9 +1,10 @@
-"""Baseline UAV inspection path planner.
+"""Structure-aware UAV inspection path planner.
 
-The module builds a 2D urban high-rise inspection scene, plans an
-obstacle-aware route with A*, and reports engineering-style metrics that can
-later be used in comparison figures: path length, target coverage, image
-overlap, and energy cost.
+The module builds a high-slope protection and long-span bridge inspection
+scene, plans an obstacle-aware route with an improved A* cost, and reports
+engineering-style metrics. Compared with a shortest-path baseline, the planner
+adds structural stand-off distance, crack risk priority, revisit constraints,
+image overlap, and energy cost.
 """
 
 from __future__ import annotations
@@ -24,12 +25,29 @@ from matplotlib.patches import Rectangle
 Point = tuple[int, int]
 
 
+@dataclass(frozen=True)
+class InspectionStructure:
+    name: str
+    kind: str
+    rect: tuple[int, int, int, int]
+
+
+@dataclass(frozen=True)
+class InspectionTarget:
+    point: Point
+    label: str
+    structure_name: str
+    structure_kind: str
+    risk: float
+    revisit_required: bool = False
+
+
 _INTERACTIVE_HTML_TEMPLATE = """<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>城市高楼阵列墙体裂缝无人机巡检路径规划</title>
+  <title>高边坡与桥梁裂缝无人机巡检路径规划</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -168,6 +186,11 @@ _INTERACTIVE_HTML_TEMPLATE = """<!doctype html>
       stroke: #1d4ed8;
       stroke-width: 0.22;
     }
+    .bridge {
+      fill: #dcfce7;
+      stroke: #15803d;
+      stroke-width: 0.22;
+    }
     .limit-zone {
       fill: url(#diagonalHatch);
       stroke: #ef4444;
@@ -175,6 +198,13 @@ _INTERACTIVE_HTML_TEMPLATE = """<!doctype html>
     }
     .building-label {
       fill: #1e3a8a;
+      font-size: 2.1px;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      font-weight: 600;
+    }
+    .bridge-label {
+      fill: #166534;
       font-size: 2.1px;
       text-anchor: middle;
       dominant-baseline: middle;
@@ -265,7 +295,7 @@ _INTERACTIVE_HTML_TEMPLATE = """<!doctype html>
 </head>
 <body>
   <main class="page">
-    <h1 class="title">城市高楼阵列墙体裂缝无人机巡检路径规划</h1>
+    <h1 class="title">高边坡与大跨桥梁裂缝无人机巡检路径规划</h1>
     <section class="layout">
       <div>
         <div class="map-panel">
@@ -313,11 +343,11 @@ _INTERACTIVE_HTML_TEMPLATE = """<!doctype html>
         __METRICS_HTML__
         <div class="legend">
           <h2 class="section-title">图例</h2>
-          <div class="legend-item"><span class="legend-dot"></span><span>墙体裂缝点</span></div>
+          <div class="legend-item"><span class="legend-dot"></span><span>结构裂缝点</span></div>
           <div class="legend-item"><span class="legend-line"></span><span>巡检飞行路径</span></div>
           <div class="legend-item"><span class="legend-start"></span><span>起飞点 A</span></div>
           <div class="legend-item"><span class="legend-end">✖</span><span>降落点 B</span></div>
-          <div class="legend-item"><span class="legend-zone"></span><span>楼体限飞边界</span></div>
+          <div class="legend-item"><span class="legend-zone"></span><span>结构安全边界</span></div>
         </div>
       </aside>
     </section>
@@ -445,6 +475,9 @@ class PlannerConfig:
     overlap_radius: int = 6
     inspection_spacing: int = 12
     safety_margin: int = 1
+    desired_standoff_distance: float = 4.0
+    standoff_weight: float = 0.05
+    risk_priority_weight: float = 10.0
 
 
 @dataclass(frozen=True)
@@ -454,15 +487,18 @@ class PlannerMetrics:
     energy_cost: float
     battery_remaining: float
     target_coverage: float
+    risk_weighted_coverage: float
     image_overlap_rate: float
+    revisit_count: int
+    structure_balance_score: float
     waypoint_count: int
 
 
 @dataclass(frozen=True)
 class PlanningResult:
     grid: np.ndarray
-    inspection_targets: list[Point]
-    ordered_targets: list[Point]
+    inspection_targets: list[InspectionTarget]
+    ordered_targets: list[InspectionTarget]
     path: list[Point]
     metrics: PlannerMetrics
 
@@ -474,13 +510,14 @@ class UAVPathPlanner:
         self.config = config or PlannerConfig()
 
     def build_demo_grid(self) -> np.ndarray:
-        """Create a city block map with high-rise no-fly building footprints."""
+        """Create a high-slope and bridge map with close-flight restricted zones."""
         cfg = self.config
         grid = np.zeros((cfg.grid_height, cfg.grid_width), dtype=np.uint8)
 
-        # Each rectangle represents a high-rise footprint / close-flight
-        # restricted zone. Crack targets are placed on the outer wall edges.
-        for x0, y0, x1, y1 in self._building_blocks():
+        # Each rectangle represents a protection structure or bridge component.
+        # The UAV must keep a stand-off distance, while cracks sit near edges.
+        for structure in self._inspection_structures():
+            x0, y0, x1, y1 = structure.rect
             self._paint_rect(grid, x0=x0, y0=y0, x1=x1, y1=y1)
 
         if cfg.safety_margin > 0:
@@ -493,8 +530,8 @@ class UAVPathPlanner:
     def plan(self) -> PlanningResult:
         grid = self.build_demo_grid()
         targets = self._generate_inspection_targets(grid)
-        ordered_targets = self._nearest_neighbor_order(self.config.start, targets)
-        route_points = [self.config.start, *ordered_targets, self.config.goal]
+        ordered_targets = self._risk_aware_order(self.config.start, targets)
+        route_points = [self.config.start, *[target.point for target in ordered_targets], self.config.goal]
 
         full_path: list[Point] = []
         for start, goal in zip(route_points[:-1], route_points[1:]):
@@ -545,18 +582,28 @@ class UAVPathPlanner:
         for y in range(10, self.config.grid_height, 10):
             ax.hlines(y, 3, self.config.grid_width - 3, color="#e2e8f0", linewidth=0.9, zorder=1)
 
-        for index, (x0, y0, x1, y1) in enumerate(self._building_blocks(), start=1):
+        for structure in self._inspection_structures():
+            x0, y0, x1, y1 = structure.rect
+            is_bridge = structure.kind == "bridge"
             block = Rectangle(
                 (x0, y0),
                 x1 - x0,
                 y1 - y0,
-                facecolor="#dbeafe",
-                edgecolor="#1d4ed8",
+                facecolor="#dcfce7" if is_bridge else "#dbeafe",
+                edgecolor="#15803d" if is_bridge else "#1d4ed8",
                 linewidth=1.3,
                 zorder=2,
             )
             ax.add_patch(block)
-            ax.text((x0 + x1) / 2, (y0 + y1) / 2, f"楼体{index}", ha="center", va="center", fontsize=10, color="#1e3a8a")
+            ax.text(
+                (x0 + x1) / 2,
+                (y0 + y1) / 2,
+                structure.name,
+                ha="center",
+                va="center",
+                fontsize=10,
+                color="#166534" if is_bridge else "#1e3a8a",
+            )
             ax.add_patch(
                 Rectangle(
                     (x0 - 1.0, y0 - 1.0),
@@ -572,10 +619,11 @@ class UAVPathPlanner:
             )
 
         if result.inspection_targets:
-            tx, ty = zip(*result.inspection_targets)
-            ax.scatter(tx, ty, c="#f59e0b", s=80, marker="o", edgecolors="white", linewidths=1.1, label="墙体裂缝点", zorder=4)
-            for index, (x, y) in enumerate(result.inspection_targets, start=1):
-                ax.text(x + 1.0, y - 1.2, f"裂缝{index}", fontsize=9, color="#92400e", zorder=5)
+            tx, ty = zip(*[target.point for target in result.inspection_targets])
+            ax.scatter(tx, ty, c="#f59e0b", s=80, marker="o", edgecolors="white", linewidths=1.1, label="结构裂缝点", zorder=4)
+            for target in result.inspection_targets:
+                x, y = target.point
+                ax.text(x + 1.0, y - 1.2, target.label, fontsize=9, color="#92400e", zorder=5)
 
         if result.path:
             px, py = zip(*result.path)
@@ -585,9 +633,9 @@ class UAVPathPlanner:
             ax.text(self.config.start[0] - 3.0, self.config.start[1] - 2.2, "A 起飞点", fontsize=10, color="#166534")
             ax.text(self.config.goal[0] - 6.0, self.config.goal[1] - 2.2, "B 降落点", fontsize=10, color="#991b1b")
 
-        ax.set_title("城市高楼阵列墙体裂缝无人机巡检路径规划", fontsize=18, pad=14, color="#0f172a")
-        ax.set_xlabel("城市平面 X 方向 / m", fontsize=12)
-        ax.set_ylabel("城市平面 Y 方向 / m", fontsize=12)
+        ax.set_title("高边坡与大跨桥梁裂缝无人机巡检路径规划", fontsize=18, pad=14, color="#0f172a")
+        ax.set_xlabel("巡检走廊 X 方向 / m", fontsize=12)
+        ax.set_ylabel("坡面高度 / 桥梁构件 Y 方向 / m", fontsize=12)
         ax.grid(color="#e2e8f0", linewidth=0.7)
         ax.set_xlim(0, self.config.grid_width)
         ax.set_ylim(self.config.grid_height, 0)
@@ -607,7 +655,9 @@ class UAVPathPlanner:
             ("路径长度", f"{result.metrics.path_length:.1f} m"),
             ("转向次数", f"{result.metrics.turns} 次"),
             ("重点覆盖", f"{result.metrics.target_coverage:.1%}"),
+            ("风险覆盖", f"{result.metrics.risk_weighted_coverage:.1%}"),
             ("影像重叠率", f"{result.metrics.image_overlap_rate:.1%}"),
+            ("复拍次数", f"{result.metrics.revisit_count} 次"),
             ("预计耗电", f"{result.metrics.energy_cost:.1f}"),
             ("剩余电量", f"{result.metrics.battery_remaining:.1f}"),
         ]
@@ -617,25 +667,29 @@ class UAVPathPlanner:
         )
 
         buildings_svg = []
-        for index, (x0, y0, x1, y1) in enumerate(self._building_blocks(), start=1):
+        for structure in self._inspection_structures():
+            x0, y0, x1, y1 = structure.rect
             width = x1 - x0
             height = y1 - y0
+            structure_class = "bridge" if structure.kind == "bridge" else "building"
+            label_class = "bridge-label" if structure.kind == "bridge" else "building-label"
             buildings_svg.append(
                 f'<rect x="{x0 - 1}" y="{y0 - 1}" width="{width + 2}" height="{height + 2}" '
                 'class="limit-zone" />'
             )
             buildings_svg.append(
-                f'<rect x="{x0}" y="{y0}" width="{width}" height="{height}" class="building" />'
+                f'<rect x="{x0}" y="{y0}" width="{width}" height="{height}" class="{structure_class}" />'
             )
             buildings_svg.append(
-                f'<text x="{(x0 + x1) / 2}" y="{(y0 + y1) / 2 + 1}" class="building-label">'
-                f"楼体{index}</text>"
+                f'<text x="{(x0 + x1) / 2}" y="{(y0 + y1) / 2 + 1}" class="{label_class}">'
+                f"{structure.name}</text>"
             )
 
         targets_svg = []
-        for index, (x, y) in enumerate(result.inspection_targets, start=1):
+        for target in result.inspection_targets:
+            x, y = target.point
             targets_svg.append(f'<circle cx="{x}" cy="{y}" r="1.25" class="crack-point" />')
-            targets_svg.append(f'<text x="{x + 1.4}" y="{y - 1.2}" class="crack-label">裂缝{index}</text>')
+            targets_svg.append(f'<text x="{x + 1.4}" y="{y - 1.2}" class="crack-label">{target.label}</text>')
 
         grid_svg = []
         for x in range(10, self.config.grid_width, 10):
@@ -667,25 +721,34 @@ class UAVPathPlanner:
         output_path.write_text(html, encoding="utf-8")
         return output_path
 
-    def _generate_inspection_targets(self, grid: np.ndarray) -> list[Point]:
+    def _generate_inspection_targets(self, grid: np.ndarray) -> list[InspectionTarget]:
         candidates = [
-            (31, 45),
-            (50, 27),
-            (57, 18),
-            (68, 45),
-            (83, 20),
+            InspectionTarget((20, 21), "坡顶裂缝1", "坡顶截水沟", "slope", 0.72),
+            InspectionTarget((48, 21), "坡顶裂缝2", "坡顶截水沟", "slope", 0.88, True),
+            InspectionTarget((78, 21), "锚固裂缝", "坡顶截水沟", "slope", 0.80),
+            InspectionTarget((30, 35), "框架梁裂缝", "锚杆框架梁", "slope", 0.92, True),
+            InspectionTarget((58, 35), "喷混裂缝", "锚杆框架梁", "slope", 0.66),
+            InspectionTarget((42, 50), "挡墙裂缝", "喷混凝土坡面", "slope", 0.78),
+            InspectionTarget((73, 50), "坡脚裂缝", "喷混凝土坡面", "slope", 0.84, True),
+            InspectionTarget((50, 53), "桥梁梁体裂缝", "大跨桥梁箱梁", "bridge", 0.90, True),
         ]
-        return [point for point in candidates if self._is_free(grid, point)]
+        return [target for target in candidates if self._is_free(grid, target.point)]
 
-    def _nearest_neighbor_order(self, start: Point, targets: list[Point]) -> list[Point]:
-        remaining = set(targets)
-        ordered: list[Point] = []
+    def _risk_aware_order(self, start: Point, targets: list[InspectionTarget]) -> list[InspectionTarget]:
+        remaining = list(targets)
+        ordered: list[InspectionTarget] = []
         current = start
         while remaining:
-            nxt = min(remaining, key=lambda p: self._distance(current, p))
+            nxt = min(
+                remaining,
+                key=lambda target: self._distance(current, target.point)
+                - target.risk * self.config.risk_priority_weight,
+            )
             ordered.append(nxt)
-            remaining.remove(nxt)
-            current = nxt
+            if nxt.revisit_required:
+                ordered.append(nxt)
+            remaining = [target for target in remaining if target != nxt]
+            current = nxt.point
         return ordered
 
     def _smooth_path(self, grid: np.ndarray, path: list[Point]) -> list[Point]:
@@ -724,7 +787,8 @@ class UAVPathPlanner:
                 break
 
             for neighbor, step_cost in self._neighbors(grid, current):
-                new_cost = cost_so_far[current] + step_cost
+                standoff_penalty = self._structure_standoff_penalty(neighbor)
+                new_cost = cost_so_far[current] + step_cost + standoff_penalty
                 if neighbor not in cost_so_far or new_cost < cost_so_far[neighbor]:
                     cost_so_far[neighbor] = new_cost
                     priority = new_cost + self._distance(neighbor, goal)
@@ -751,14 +815,25 @@ class UAVPathPlanner:
             if self._is_free(grid, neighbor):
                 yield neighbor, cost
 
-    def _calculate_metrics(self, path: list[Point], targets: list[Point]) -> PlannerMetrics:
+    def _calculate_metrics(self, path: list[Point], targets: list[InspectionTarget]) -> PlannerMetrics:
         cfg = self.config
         path_length = sum(self._distance(a, b) for a, b in zip(path[:-1], path[1:]))
         turns = self._count_turns(path)
         energy_cost = path_length * cfg.energy_per_meter + turns * cfg.turn_penalty
         covered = self._count_covered_targets(path, targets)
         target_coverage = covered / len(targets) if targets else 0.0
+        covered_risk = sum(target.risk for target in targets if self._is_target_covered(path, target))
+        total_risk = sum(target.risk for target in targets)
+        risk_weighted_coverage = covered_risk / total_risk if total_risk else 0.0
         image_overlap_rate = self._estimate_overlap_rate(path)
+        revisit_count = sum(1 for target in targets if target.revisit_required)
+        covered_structures = {
+            target.structure_name
+            for target in targets
+            if self._is_target_covered(path, target)
+        }
+        all_structures = {target.structure_name for target in targets}
+        structure_balance_score = len(covered_structures) / len(all_structures) if all_structures else 0.0
 
         return PlannerMetrics(
             path_length=path_length,
@@ -766,18 +841,21 @@ class UAVPathPlanner:
             energy_cost=energy_cost,
             battery_remaining=max(cfg.battery_capacity - energy_cost, 0.0),
             target_coverage=target_coverage,
+            risk_weighted_coverage=risk_weighted_coverage,
             image_overlap_rate=image_overlap_rate,
+            revisit_count=revisit_count,
+            structure_balance_score=structure_balance_score,
             waypoint_count=len(path),
         )
 
-    def _count_covered_targets(self, path: list[Point], targets: list[Point]) -> int:
+    def _count_covered_targets(self, path: list[Point], targets: list[InspectionTarget]) -> int:
+        return sum(1 for target in targets if self._is_target_covered(path, target))
+
+    def _is_target_covered(self, path: list[Point], target: InspectionTarget) -> bool:
         radius = self.config.overlap_radius
-        return sum(
-            any(
-                self._point_to_segment_distance(target, segment_start, segment_end) <= radius
-                for segment_start, segment_end in zip(path[:-1], path[1:])
-            )
-            for target in targets
+        return any(
+            self._point_to_segment_distance(target.point, segment_start, segment_end) <= radius
+            for segment_start, segment_end in zip(path[:-1], path[1:])
         )
 
     def _estimate_overlap_rate(self, path: list[Point]) -> float:
@@ -796,26 +874,29 @@ class UAVPathPlanner:
             ("路径长度", f"{result.metrics.path_length:.1f} m"),
             ("转向次数", f"{result.metrics.turns} 次"),
             ("重点覆盖", f"{result.metrics.target_coverage:.1%}"),
+            ("风险覆盖", f"{result.metrics.risk_weighted_coverage:.1%}"),
+            ("结构均衡", f"{result.metrics.structure_balance_score:.1%}"),
             ("影像重叠率", f"{result.metrics.image_overlap_rate:.1%}"),
+            ("高风险复拍", f"{result.metrics.revisit_count} 次"),
             ("预计耗电", f"{result.metrics.energy_cost:.1f}"),
             ("剩余电量", f"{result.metrics.battery_remaining:.1f}"),
         ]
-        y = 0.88
+        y = 0.90
         for label, value in metric_rows:
-            info_ax.text(0.06, y, label, fontsize=10, color="#64748b", va="center")
-            info_ax.text(0.94, y, value, fontsize=11, color="#0f172a", ha="right", va="center")
-            info_ax.hlines(y - 0.045, 0.06, 0.94, color="#e2e8f0", linewidth=0.9)
-            y -= 0.095
+            info_ax.text(0.06, y, label, fontsize=9.4, color="#64748b", va="center")
+            info_ax.text(0.94, y, value, fontsize=10.2, color="#0f172a", ha="right", va="center")
+            info_ax.hlines(y - 0.033, 0.06, 0.94, color="#e2e8f0", linewidth=0.9)
+            y -= 0.070
 
-        info_ax.text(0.05, 0.30, "图例", fontsize=15, fontweight="bold", color="#0f172a", va="top")
+        info_ax.text(0.05, 0.22, "图例", fontsize=15, fontweight="bold", color="#0f172a", va="top")
         legend_rows = [
-            ("point", "#f59e0b", "墙体裂缝点"),
+            ("point", "#f59e0b", "结构裂缝点"),
             ("line", "#2563eb", "巡检飞行路径"),
             ("point", "#16a34a", "起飞点 A"),
             ("cross", "#dc2626", "降落点 B"),
-            ("box", "#ef4444", "楼体限飞边界"),
+            ("box", "#ef4444", "结构安全边界"),
         ]
-        y = 0.22
+        y = 0.16
         for kind, color, label in legend_rows:
             if kind == "line":
                 info_ax.plot([0.07, 0.20], [y, y], color=color, linewidth=3.2)
@@ -853,6 +934,17 @@ class UAVPathPlanner:
     def _distance(a: Point, b: Point) -> float:
         return hypot(a[0] - b[0], a[1] - b[1])
 
+    def _structure_standoff_penalty(self, point: Point) -> float:
+        distances = [
+            self._point_to_rect_distance(point, structure.rect)
+            for structure in self._inspection_structures()
+        ]
+        if not distances:
+            return 0.0
+        nearest_distance = min(distances)
+        distance_error = abs(nearest_distance - self.config.desired_standoff_distance)
+        return distance_error * self.config.standoff_weight
+
     @staticmethod
     def _reconstruct_path(came_from: dict[Point, Point | None], goal: Point) -> list[Point]:
         current: Point | None = goal
@@ -874,14 +966,12 @@ class UAVPathPlanner:
         return turns
 
     @staticmethod
-    def _building_blocks() -> list[tuple[int, int, int, int]]:
+    def _inspection_structures() -> list[InspectionStructure]:
         return [
-            (18, 12, 30, 26),
-            (44, 12, 56, 26),
-            (70, 12, 82, 26),
-            (18, 38, 30, 52),
-            (44, 38, 56, 52),
-            (70, 38, 82, 52),
+            InspectionStructure("坡顶截水沟", "slope", (14, 13, 88, 18)),
+            InspectionStructure("锚杆框架梁", "slope", (18, 27, 84, 32)),
+            InspectionStructure("喷混凝土坡面", "slope", (22, 42, 80, 47)),
+            InspectionStructure("大跨桥梁箱梁", "bridge", (30, 56, 70, 59)),
         ]
 
     @staticmethod
@@ -922,6 +1012,16 @@ class UAVPathPlanner:
         projection_x = ax + t * vx
         projection_y = ay + t * vy
         return hypot(px - projection_x, py - projection_y)
+
+    @staticmethod
+    def _point_to_rect_distance(point: Point, rect: tuple[int, int, int, int]) -> float:
+        px, py = point
+        x0, y0, x1, y1 = rect
+        dx = max(x0 - px, 0, px - x1)
+        dy = max(y0 - py, 0, py - y1)
+        if dx == 0 and dy == 0:
+            return 0.0
+        return hypot(dx, dy)
 
     @staticmethod
     def _configure_chinese_font() -> None:

@@ -1,0 +1,7 @@
+path,label,domain,split,source
+data/datasets/structure_crack/raw/bridge_crack/bridge_pier_crack_nara_294289.jpg,crack,bridge_crack,train,wikimedia_commons_seed
+data/datasets/structure_crack/raw/bridge_crack/bridge_pier_crack_nara_294290.jpg,crack,bridge_crack,val,wikimedia_commons_seed
+data/datasets/structure_crack/raw/bridge_crack/bridge_deck_crack_ohio_district_3.jpg,crack,bridge_crack,train,wikimedia_commons_seed
+data/datasets/structure_crack/raw/slope_retaining_crack/retaining_wall_vertical_crack_medway.jpg,crack,slope_retaining_crack,test,wikimedia_commons_seed
+data/datasets/structure_crack/raw/slope_retaining_crack/concrete_wall_rebar_corrosion_crack.jpg,crack,slope_retaining_crack,train,wikimedia_commons_seed
+data/datasets/structure_crack/raw/slope_retaining_crack/retaining_wall_failure.jpg,crack,slope_retaining_crack,train,wikimedia_commons_seed

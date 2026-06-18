@@ -38,13 +38,21 @@ class CrackDetectionResult:
 class CrackDetector:
     """Detect dark, thin crack-like regions on concrete or wall surfaces."""
 
-    def __init__(self, min_component_area: int = 80, threshold_scale: float = 1.05) -> None:
+    def __init__(
+        self,
+        min_component_area: int = 80,
+        threshold_scale: float = 1.05,
+        max_image_side: int | None = 1200,
+    ) -> None:
         self.min_component_area = min_component_area
         self.threshold_scale = threshold_scale
+        self.max_image_side = max_image_side
 
     def detect(self, image_path: str | Path) -> CrackDetectionResult:
         image_path = Path(image_path)
         original = Image.open(image_path).convert("RGB")
+        if self.max_image_side and max(original.size) > self.max_image_side:
+            original.thumbnail((self.max_image_side, self.max_image_side))
         gray = original.convert("L")
 
         mask = self._extract_crack_mask(gray)

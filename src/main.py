@@ -27,7 +27,10 @@ def run_path_planning_demo() -> None:
         "energy_cost": "预计耗电",
         "battery_remaining": "剩余电量",
         "target_coverage": "重点覆盖率",
+        "risk_weighted_coverage": "风险加权覆盖率",
         "image_overlap_rate": "影像重叠率",
+        "revisit_count": "高风险复拍次数",
+        "structure_balance_score": "结构覆盖均衡度",
         "waypoint_count": "航点数量",
     }
     for key, value in asdict(result.metrics).items():
@@ -40,6 +43,14 @@ def run_path_planning_demo() -> None:
 
 def run_crack_detection_demo() -> None:
     detector = CrackDetector()
+    structure_dataset_dir = OUTPUT_DIR.parent / "data" / "datasets" / "structure_crack" / "raw"
+    structure_images = sorted(
+        [
+            path
+            for path in structure_dataset_dir.rglob("*")
+            if path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+        ]
+    )
     raw_image_dir = OUTPUT_DIR.parent / "data" / "images" / "raw" / "wall_cracks"
     real_images = sorted(
         [
@@ -48,9 +59,11 @@ def run_crack_detection_demo() -> None:
             if path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
         ]
     )
-    preferred_image = raw_image_dir / "concrete_retaining_wall_vertical_crack_04.jpg"
+    preferred_image = structure_dataset_dir / "bridge_crack" / "bridge_pier_crack_nara_294289.jpg"
     if preferred_image.exists():
         sample_path = preferred_image
+    elif structure_images:
+        sample_path = structure_images[0]
     else:
         sample_path = real_images[0] if real_images else detector.ensure_demo_image(OUTPUT_DIR / "sample_concrete_crack.png")
     result = detector.detect(sample_path)
