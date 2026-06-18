@@ -17,6 +17,9 @@ data/datasets/wall_crack/segmentation/masks_pseudo/
 output/
 *.log
 
+# Third-party source checkouts are recreated by setup scripts
+third_party/CrackMamba/
+
 # ROS2 / colcon generated files
 ros2_ws/build/
 ros2_ws/install/

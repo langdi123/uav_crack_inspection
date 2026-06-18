@@ -14,7 +14,7 @@
 
 ## 当前完成状态
 
-当前版本已经完成 `v0.3.2` 小目标：将项目主方向从普通墙体样例切换到高边坡支护结构和大跨桥梁裂缝巡检，并补充结构感知路径规划创新点。
+当前版本正在进入 `v0.4.0` 小目标：确定 CrackMamba 为视觉主模型，并补充第三方模型下载、安装和验证脚本。
 
 已完成内容：
 
@@ -28,6 +28,8 @@
 - 生成动态 HTML 可视化页面，可播放无人机沿路径移动的过程。
 - 接入一组高边坡/挡墙与桥梁裂缝公开种子图片，生成来源清单和划分清单。
 - 支持批量测试结构裂缝种子图片，输出检测可视化和量化 CSV。
+- 确定 CrackMamba 作为裂缝语义分割主模型，保留传统图像处理作为 baseline。
+- 增加 CrackMamba 接入说明和环境验证脚本，避免误装旧版 PyTorch。
 - 下载并整理 4 张真实墙体/混凝土裂缝图片，统一存放在 `data/images/raw/wall_cracks/`。
 - 记录真实图片来源、许可和下载链接，统一存放在 `data/manifests/image_sources.csv`。
 - 实现传统图像处理版裂缝检测 baseline。
@@ -37,7 +39,7 @@
 当前阶段可作为版本：
 
 ```text
-v0.3.2 高边坡与桥梁结构裂缝方向切换
+v0.4.0 CrackMamba 视觉主模型接入骨架
 ```
 
 历史阶段：
@@ -45,6 +47,7 @@ v0.3.2 高边坡与桥梁结构裂缝方向切换
 ```text
 v0.3.0 墙体裂缝数据集目录规范与样例集
 v0.3.1 墙体/建筑裂缝训练集扩充脚本
+v0.3.2 高边坡与桥梁结构裂缝方向切换
 v0.2.0 真实裂缝图片接入与裂缝检测量化基线
 v0.1.0 城市高楼阵列裂缝巡检路径规划可视化基线
 ```
@@ -55,6 +58,8 @@ v0.1.0 城市高楼阵列裂缝巡检路径规划可视化基线
 uav_crack_inspection/
 ├── README.md
 ├── requirements.txt
+├── docs/
+│   └── model_crackmamba.md
 ├── src/
 │   ├── main.py
 │   ├── config.py
@@ -84,8 +89,11 @@ uav_crack_inspection/
 ├── scripts/
 │   ├── download_sample_crack_images.py
 │   ├── generate_crack_sample_outputs.py
+│   ├── setup_crackmamba.sh
 │   ├── prepare_wall_crack_dataset.py
 │   └── import_metu_building_crack_dataset.py
+├── third_party/
+│   └── CrackMamba/               # 本地下载目录，不提交 Git
 └── .gitignore
 ```
 
@@ -94,6 +102,7 @@ uav_crack_inspection/
 | 文件/目录 | 作用 |
 | --- | --- |
 | `README.md` | 项目说明、运行方法、版本归档说明 |
+| `docs/model_crackmamba.md` | CrackMamba 视觉主模型接入说明 |
 | `requirements.txt` | 普通 Python 演示环境依赖 |
 | `src/main.py` | 当前 demo 运行入口 |
 | `src/config.py` | 项目配置，例如地图尺寸、起飞点、降落点、电量参数 |
@@ -121,8 +130,10 @@ uav_crack_inspection/
 | `scripts/generate_crack_sample_outputs.py` | 批量生成真实裂缝图片的检测返回样例 |
 | `scripts/download_structure_crack_seed_images.py` | 下载高边坡/桥梁结构裂缝公开种子图片 |
 | `scripts/test_structure_crack_seed.py` | 批量测试结构裂缝种子图片并输出量化结果 |
+| `scripts/setup_crackmamba.sh` | 下载、安装并验证 CrackMamba 依赖 |
 | `scripts/prepare_wall_crack_dataset.py` | 整理墙体裂缝数据集目录并生成 manifest |
 | `scripts/import_metu_building_crack_dataset.py` | 导入 METU 建筑混凝土裂缝大数据集 |
+| `third_party/CrackMamba/` | 第三方 CrackMamba 源码本地目录，通过脚本自动下载，不提交 Git |
 
 ## 如何运行
 
@@ -189,6 +200,19 @@ python scripts/test_structure_crack_seed.py
 
 ```text
 output/structure_crack_seed_test/
+```
+
+接入 CrackMamba 视觉主模型：
+
+```bash
+conda activate uav_vision
+bash scripts/setup_crackmamba.sh
+```
+
+详细说明见：
+
+```text
+docs/model_crackmamba.md
 ```
 
 整理墙体裂缝数据集目录：
