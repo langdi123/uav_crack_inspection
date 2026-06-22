@@ -68,6 +68,40 @@ class CrackDetector:
             metrics=metrics,
         )
 
+    def quantify_mask(
+        self,
+        image_path: str | Path,
+        mask_path: str | Path | None = None,
+        mask: np.ndarray | None = None,
+        clean_mask: bool = True,
+    ) -> CrackDetectionResult:
+        """Quantify a model-provided crack mask with the baseline metrics."""
+        if mask_path is None and mask is None:
+            raise ValueError("Either mask_path or mask must be provided.")
+
+        image_path = Path(image_path)
+        original = Image.open(image_path).convert("RGB")
+        if self.max_image_side and max(original.size) > self.max_image_side:
+            original.thumbnail((self.max_image_side, self.max_image_side))
+
+        binary_mask = self._load_external_mask(
+            mask_path=Path(mask_path) if mask_path is not None else None,
+            mask=mask,
+            target_size=original.size,
+        )
+        if clean_mask:
+            binary_mask = self._remove_small_components(binary_mask, min_area=self.min_component_area)
+        skeleton = self._skeletonize(binary_mask)
+        metrics = self._calculate_metrics(binary_mask, skeleton)
+
+        return CrackDetectionResult(
+            image_path=image_path,
+            original_rgb=np.asarray(original),
+            mask=binary_mask,
+            skeleton=skeleton,
+            metrics=metrics,
+        )
+
     def ensure_demo_image(self, output_path: str | Path) -> Path:
         """Create a repeatable concrete-wall crack image if no sample exists."""
         output_path = Path(output_path)
@@ -137,6 +171,24 @@ class CrackDetector:
         mask_img = mask_img.filter(ImageFilter.MaxFilter(size=3))
         mask_img = mask_img.filter(ImageFilter.MinFilter(size=3))
         return np.asarray(mask_img, dtype=np.uint8) > 0
+
+    @staticmethod
+    def _load_external_mask(
+        mask_path: Path | None,
+        mask: np.ndarray | None,
+        target_size: tuple[int, int],
+    ) -> np.ndarray:
+        if mask_path is not None:
+            mask_image = Image.open(mask_path).convert("L")
+        else:
+            mask_array = np.asarray(mask)
+            if mask_array.ndim == 3:
+                mask_array = mask_array.max(axis=2)
+            mask_image = Image.fromarray(mask_array.astype(np.uint8), mode="L")
+
+        if mask_image.size != target_size:
+            mask_image = mask_image.resize(target_size, resample=Image.NEAREST)
+        return np.asarray(mask_image, dtype=np.uint8) > 0
 
     def _remove_small_components(self, mask: np.ndarray, min_area: int) -> np.ndarray:
         height, width = mask.shape
