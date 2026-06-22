@@ -1,3 +1,5 @@
+from glob import glob
+
 from setuptools import find_packages, setup
 
 package_name = 'uav_vision_node'
@@ -10,6 +12,9 @@ setup(
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+        ('share/' + package_name + '/worlds', glob('worlds/*.world')),
+        ('share/' + package_name + '/launch', glob('launch/*.launch.py')),
+        ('share/' + package_name + '/docs', glob('docs/*.md')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -25,6 +30,7 @@ setup(
     entry_points={
         'console_scripts': [
             'planner = uav_vision_node.planner:main',
+            'gazebo_flight_driver = uav_vision_node.gazebo_flight_driver:main',
         ],
     },
 )

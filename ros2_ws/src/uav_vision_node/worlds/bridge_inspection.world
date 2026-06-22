@@ -1,0 +1,554 @@
+<?xml version="1.0" ?>
+<sdf version="1.7">
+  <world name="uav_bridge_crack_inspection">
+    <gravity>0 0 -9.81</gravity>
+    <scene>
+      <ambient>0.62 0.66 0.70 1</ambient>
+      <background>0.78 0.86 0.94 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
+      <update_rate>20.0</update_rate>
+    </plugin>
+
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <model name="inspection_ground_plane">
+      <static>true</static>
+      <pose>50 25 -0.03 0 0 0</pose>
+      <link name="ground_link">
+        <visual name="ground_visual">
+          <geometry>
+            <box><size>110 60 0.06</size></box>
+          </geometry>
+          <material>
+            <ambient>0.42 0.50 0.42 1</ambient>
+            <diffuse>0.42 0.50 0.42 1</diffuse>
+          </material>
+        </visual>
+        <collision name="ground_collision">
+          <geometry>
+            <box><size>110 60 0.06</size></box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+
+    <model name="long_span_bridge">
+      <static>true</static>
+      <pose>50 17 8.6 0 0 0</pose>
+      <link name="bridge_link">
+        <visual name="bridge_deck_slab">
+          <pose>0.000 0.000 2.600 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>48.000 7.000 0.700</size></box></geometry>
+          <material><ambient>0.550 0.580 0.580 1.000</ambient><diffuse>0.550 0.580 0.580 1.000</diffuse></material>
+        </visual>
+        <visual name="box_girder">
+          <pose>0.000 0.000 0.800 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>40.000 3.400 2.800</size></box></geometry>
+          <material><ambient>0.430 0.460 0.480 1.000</ambient><diffuse>0.430 0.460 0.480 1.000</diffuse></material>
+        </visual>
+        <visual name="left_railing">
+          <pose>0.000 3.850 3.450 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>48.000 0.350 1.100</size></box></geometry>
+          <material><ambient>0.220 0.250 0.270 1.000</ambient><diffuse>0.220 0.250 0.270 1.000</diffuse></material>
+        </visual>
+        <visual name="right_railing">
+          <pose>0.000 -3.850 3.450 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>48.000 0.350 1.100</size></box></geometry>
+          <material><ambient>0.220 0.250 0.270 1.000</ambient><diffuse>0.220 0.250 0.270 1.000</diffuse></material>
+        </visual>
+        <collision name="bridge_deck_collision">
+          <pose>0.000 0.000 2.600 0 0 0</pose>
+          <geometry><box><size>48.000 7.000 0.700</size></box></geometry>
+        </collision>
+        <collision name="box_girder_collision">
+          <pose>0.000 0.000 0.800 0 0 0</pose>
+          <geometry><box><size>40.000 3.400 2.800</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <model name="bridge_piers">
+      <static>true</static>
+      <link name="pier_link">
+        <visual name="pier_left">
+          <pose>30.000 17.000 3.800 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>3.200 3.200 7.600</size></box></geometry>
+          <material><ambient>0.480 0.500 0.500 1.000</ambient><diffuse>0.480 0.500 0.500 1.000</diffuse></material>
+        </visual>
+        <visual name="pier_right">
+          <pose>70.000 17.000 3.800 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>3.200 3.200 7.600</size></box></geometry>
+          <material><ambient>0.480 0.500 0.500 1.000</ambient><diffuse>0.480 0.500 0.500 1.000</diffuse></material>
+        </visual>
+        <collision name="pier_left_collision">
+          <pose>30.000 17.000 3.800 0 0 0</pose>
+          <geometry><box><size>3.200 3.200 7.600</size></box></geometry>
+        </collision>
+        <collision name="pier_right_collision">
+          <pose>70.000 17.000 3.800 0 0 0</pose>
+          <geometry><box><size>3.200 3.200 7.600</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <model name="inspection_uav">
+      <static>false</static>
+      <pose>7.000 7.000 2.500 0 0 0</pose>
+      <link name="inspection_uav_link">
+        <gravity>false</gravity>
+        <visual name="inspection_uav_fuselage">
+          <pose>0.000 0.000 0.020 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.780 0.420 0.220</size></box></geometry>
+          <material><ambient>0.075 0.090 0.115 1.000</ambient><diffuse>0.075 0.090 0.115 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_top_battery">
+          <pose>-0.050 0.000 0.190 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.460 0.300 0.120</size></box></geometry>
+          <material><ambient>0.120 0.140 0.160 1.000</ambient><diffuse>0.120 0.140 0.160 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_arm_front_left">
+          <pose>0.330 0.330 0.070 0.0000 0.0000 0.7854</pose>
+          <geometry><box><size>0.950 0.075 0.055</size></box></geometry>
+          <material><ambient>0.045 0.055 0.065 1.000</ambient><diffuse>0.045 0.055 0.065 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_arm_front_right">
+          <pose>0.330 -0.330 0.070 0.0000 0.0000 -0.7854</pose>
+          <geometry><box><size>0.950 0.075 0.055</size></box></geometry>
+          <material><ambient>0.045 0.055 0.065 1.000</ambient><diffuse>0.045 0.055 0.065 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_arm_rear_left">
+          <pose>-0.330 0.330 0.070 0.0000 0.0000 -0.7854</pose>
+          <geometry><box><size>0.950 0.075 0.055</size></box></geometry>
+          <material><ambient>0.045 0.055 0.065 1.000</ambient><diffuse>0.045 0.055 0.065 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_arm_rear_right">
+          <pose>-0.330 -0.330 0.070 0.0000 0.0000 0.7854</pose>
+          <geometry><box><size>0.950 0.075 0.055</size></box></geometry>
+          <material><ambient>0.045 0.055 0.065 1.000</ambient><diffuse>0.045 0.055 0.065 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_motor_front_left">
+          <pose>0.680 0.680 0.100 0.0000 0.0000 0.0000</pose>
+          <geometry><cylinder><radius>0.085</radius><length>0.120</length></cylinder></geometry>
+          <material><ambient>0.030 0.035 0.040 1.000</ambient><diffuse>0.030 0.035 0.040 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_motor_front_right">
+          <pose>0.680 -0.680 0.100 0.0000 0.0000 0.0000</pose>
+          <geometry><cylinder><radius>0.085</radius><length>0.120</length></cylinder></geometry>
+          <material><ambient>0.030 0.035 0.040 1.000</ambient><diffuse>0.030 0.035 0.040 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_motor_rear_left">
+          <pose>-0.680 0.680 0.100 0.0000 0.0000 0.0000</pose>
+          <geometry><cylinder><radius>0.085</radius><length>0.120</length></cylinder></geometry>
+          <material><ambient>0.030 0.035 0.040 1.000</ambient><diffuse>0.030 0.035 0.040 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_motor_rear_right">
+          <pose>-0.680 -0.680 0.100 0.0000 0.0000 0.0000</pose>
+          <geometry><cylinder><radius>0.085</radius><length>0.120</length></cylinder></geometry>
+          <material><ambient>0.030 0.035 0.040 1.000</ambient><diffuse>0.030 0.035 0.040 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_rotor_front_left">
+          <pose>0.680 0.680 0.190 0.0000 0.0000 0.0000</pose>
+          <geometry><cylinder><radius>0.250</radius><length>0.018</length></cylinder></geometry>
+          <material><ambient>0.080 0.220 0.420 0.420</ambient><diffuse>0.080 0.220 0.420 0.420</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_rotor_front_right">
+          <pose>0.680 -0.680 0.190 0.0000 0.0000 0.0000</pose>
+          <geometry><cylinder><radius>0.250</radius><length>0.018</length></cylinder></geometry>
+          <material><ambient>0.080 0.220 0.420 0.420</ambient><diffuse>0.080 0.220 0.420 0.420</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_rotor_rear_left">
+          <pose>-0.680 0.680 0.190 0.0000 0.0000 0.0000</pose>
+          <geometry><cylinder><radius>0.250</radius><length>0.018</length></cylinder></geometry>
+          <material><ambient>0.080 0.220 0.420 0.420</ambient><diffuse>0.080 0.220 0.420 0.420</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_rotor_rear_right">
+          <pose>-0.680 -0.680 0.190 0.0000 0.0000 0.0000</pose>
+          <geometry><cylinder><radius>0.250</radius><length>0.018</length></cylinder></geometry>
+          <material><ambient>0.080 0.220 0.420 0.420</ambient><diffuse>0.080 0.220 0.420 0.420</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_propeller_front_left_a">
+          <pose>0.680 0.680 0.205 0.0000 0.0000 0.1500</pose>
+          <geometry><box><size>0.540 0.040 0.012</size></box></geometry>
+          <material><ambient>0.020 0.025 0.030 0.820</ambient><diffuse>0.020 0.025 0.030 0.820</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_propeller_front_left_b">
+          <pose>0.680 0.680 0.207 0.0000 0.0000 1.7208</pose>
+          <geometry><box><size>0.540 0.040 0.012</size></box></geometry>
+          <material><ambient>0.020 0.025 0.030 0.820</ambient><diffuse>0.020 0.025 0.030 0.820</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_propeller_front_right_a">
+          <pose>0.680 -0.680 0.205 0.0000 0.0000 -0.1500</pose>
+          <geometry><box><size>0.540 0.040 0.012</size></box></geometry>
+          <material><ambient>0.020 0.025 0.030 0.820</ambient><diffuse>0.020 0.025 0.030 0.820</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_propeller_front_right_b">
+          <pose>0.680 -0.680 0.207 0.0000 0.0000 1.4208</pose>
+          <geometry><box><size>0.540 0.040 0.012</size></box></geometry>
+          <material><ambient>0.020 0.025 0.030 0.820</ambient><diffuse>0.020 0.025 0.030 0.820</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_propeller_rear_left_a">
+          <pose>-0.680 0.680 0.205 0.0000 0.0000 -0.2500</pose>
+          <geometry><box><size>0.540 0.040 0.012</size></box></geometry>
+          <material><ambient>0.020 0.025 0.030 0.820</ambient><diffuse>0.020 0.025 0.030 0.820</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_propeller_rear_left_b">
+          <pose>-0.680 0.680 0.207 0.0000 0.0000 1.3208</pose>
+          <geometry><box><size>0.540 0.040 0.012</size></box></geometry>
+          <material><ambient>0.020 0.025 0.030 0.820</ambient><diffuse>0.020 0.025 0.030 0.820</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_propeller_rear_right_a">
+          <pose>-0.680 -0.680 0.205 0.0000 0.0000 0.2500</pose>
+          <geometry><box><size>0.540 0.040 0.012</size></box></geometry>
+          <material><ambient>0.020 0.025 0.030 0.820</ambient><diffuse>0.020 0.025 0.030 0.820</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_propeller_rear_right_b">
+          <pose>-0.680 -0.680 0.207 0.0000 0.0000 1.8208</pose>
+          <geometry><box><size>0.540 0.040 0.012</size></box></geometry>
+          <material><ambient>0.020 0.025 0.030 0.820</ambient><diffuse>0.020 0.025 0.030 0.820</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_landing_skid_left">
+          <pose>-0.050 0.320 -0.240 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.880 0.055 0.055</size></box></geometry>
+          <material><ambient>0.050 0.055 0.060 1.000</ambient><diffuse>0.050 0.055 0.060 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_landing_skid_right">
+          <pose>-0.050 -0.320 -0.240 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.880 0.055 0.055</size></box></geometry>
+          <material><ambient>0.050 0.055 0.060 1.000</ambient><diffuse>0.050 0.055 0.060 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_landing_leg_left_front">
+          <pose>0.240 0.320 -0.090 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.055 0.045 0.300</size></box></geometry>
+          <material><ambient>0.050 0.055 0.060 1.000</ambient><diffuse>0.050 0.055 0.060 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_landing_leg_left_rear">
+          <pose>-0.400 0.320 -0.090 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.055 0.045 0.300</size></box></geometry>
+          <material><ambient>0.050 0.055 0.060 1.000</ambient><diffuse>0.050 0.055 0.060 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_landing_leg_right_front">
+          <pose>0.240 -0.320 -0.090 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.055 0.045 0.300</size></box></geometry>
+          <material><ambient>0.050 0.055 0.060 1.000</ambient><diffuse>0.050 0.055 0.060 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_landing_leg_right_rear">
+          <pose>-0.400 -0.320 -0.090 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.055 0.045 0.300</size></box></geometry>
+          <material><ambient>0.050 0.055 0.060 1.000</ambient><diffuse>0.050 0.055 0.060 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_gimbal_mount">
+          <pose>0.390 0.000 -0.130 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.170 0.180 0.080</size></box></geometry>
+          <material><ambient>0.025 0.030 0.035 1.000</ambient><diffuse>0.025 0.030 0.035 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_camera_body">
+          <pose>0.520 0.000 -0.160 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.200 0.160 0.130</size></box></geometry>
+          <material><ambient>0.015 0.018 0.022 1.000</ambient><diffuse>0.015 0.018 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_camera_lens">
+          <pose>0.650 0.000 -0.160 0.0000 1.5708 0.0000</pose>
+          <geometry><cylinder><radius>0.055</radius><length>0.075</length></cylinder></geometry>
+          <material><ambient>0.020 0.035 0.055 1.000</ambient><diffuse>0.020 0.035 0.055 1.000</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_fov_center_ray">
+          <pose>1.350 0.000 -0.350 0.0000 -0.2200 0.0000</pose>
+          <geometry><box><size>1.450 0.018 0.018</size></box></geometry>
+          <material><ambient>0.150 0.820 0.950 0.360</ambient><diffuse>0.150 0.820 0.950 0.360</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_fov_left_ray">
+          <pose>1.270 0.420 -0.350 0.0000 -0.2200 0.3300</pose>
+          <geometry><box><size>1.350 0.015 0.015</size></box></geometry>
+          <material><ambient>0.150 0.820 0.950 0.360</ambient><diffuse>0.150 0.820 0.950 0.360</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_fov_right_ray">
+          <pose>1.270 -0.420 -0.350 0.0000 -0.2200 -0.3300</pose>
+          <geometry><box><size>1.350 0.015 0.015</size></box></geometry>
+          <material><ambient>0.150 0.820 0.950 0.360</ambient><diffuse>0.150 0.820 0.950 0.360</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_fov_lower_ray">
+          <pose>1.220 0.000 -0.580 0.0000 -0.3800 0.0000</pose>
+          <geometry><box><size>1.280 0.015 0.015</size></box></geometry>
+          <material><ambient>0.150 0.820 0.950 0.360</ambient><diffuse>0.150 0.820 0.950 0.360</diffuse></material>
+        </visual>
+        <visual name="inspection_uav_front_marker">
+          <pose>0.520 0.000 0.170 0 0 0</pose>
+          <geometry><sphere><radius>0.090</radius></sphere></geometry>
+          <material><ambient>0.950 0.100 0.080 1.000</ambient><diffuse>0.950 0.100 0.080 1.000</diffuse></material>
+        </visual>
+        <sensor name="inspection_uav_camera" type="camera">
+          <pose>0.48 0 -0.08 0 0.35 0</pose>
+          <always_on>true</always_on>
+          <update_rate>5.0</update_rate>
+          <visualize>true</visualize>
+          <camera>
+            <horizontal_fov>1.1868</horizontal_fov>
+            <image>
+              <width>640</width>
+              <height>480</height>
+              <format>R8G8B8</format>
+            </image>
+            <clip>
+              <near>0.1</near>
+              <far>120.0</far>
+            </clip>
+          </camera>
+          <plugin name="inspection_uav_camera_controller" filename="libgazebo_ros_camera.so">
+            <ros>
+              <namespace>/camera</namespace>
+              <remapping>image_raw:=image_raw</remapping>
+              <remapping>camera_info:=camera_info</remapping>
+            </ros>
+            <camera_name>inspection_uav_camera</camera_name>
+            <frame_name>inspection_uav_camera_frame</frame_name>
+          </plugin>
+        </sensor>
+      </link>
+    </model>
+
+    <model name="bridge_inspection_targets">
+      <static>true</static>
+      <link name="inspection_target_link">
+        <visual name="deck_surface_target">
+          <pose>50.000 17.000 11.580 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>42.000 5.800 0.055</size></box></geometry>
+          <material><ambient>0.950 0.720 0.120 0.420</ambient><diffuse>0.950 0.720 0.120 0.420</diffuse></material>
+        </visual>
+<visual name="deck_surface_target_label">
+          <pose>50.000 20.900 12.350 0 0 0</pose>
+          <geometry><box><size>5.400 0.080 0.550</size></box></geometry>
+          <material><ambient>0.950 0.720 0.120 1.000</ambient><diffuse>0.950 0.720 0.120 1.000</diffuse></material>
+        </visual>
+<visual name="box_girder_web_target">
+          <pose>50.000 15.250 9.650 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>40.000 0.075 2.100</size></box></geometry>
+          <material><ambient>0.100 0.750 0.860 0.460</ambient><diffuse>0.100 0.750 0.860 0.460</diffuse></material>
+        </visual>
+<visual name="box_girder_web_target_label">
+          <pose>50.000 14.550 10.550 0 0 0</pose>
+          <geometry><box><size>5.400 0.080 0.550</size></box></geometry>
+          <material><ambient>0.100 0.750 0.860 1.000</ambient><diffuse>0.100 0.750 0.860 1.000</diffuse></material>
+        </visual>
+<visual name="pier_cap_bearing_zone_target_left">
+          <pose>30.000 17.000 8.550 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>5.200 4.400 0.220</size></box></geometry>
+          <material><ambient>0.980 0.520 0.180 0.520</ambient><diffuse>0.980 0.520 0.180 0.520</diffuse></material>
+        </visual>
+<visual name="pier_cap_bearing_zone_target_right">
+          <pose>70.000 17.000 8.550 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>5.200 4.400 0.220</size></box></geometry>
+          <material><ambient>0.980 0.520 0.180 0.520</ambient><diffuse>0.980 0.520 0.180 0.520</diffuse></material>
+        </visual>
+<visual name="pier_cap_bearing_zone_target_label">
+          <pose>50.000 12.300 8.900 0 0 0</pose>
+          <geometry><box><size>5.400 0.080 0.550</size></box></geometry>
+          <material><ambient>0.980 0.520 0.180 1.000</ambient><diffuse>0.980 0.520 0.180 1.000</diffuse></material>
+        </visual>
+<visual name="pier_column_target_left">
+          <pose>30.000 15.350 4.400 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>2.600 0.075 6.500</size></box></geometry>
+          <material><ambient>0.820 0.280 0.900 0.420</ambient><diffuse>0.820 0.280 0.900 0.420</diffuse></material>
+        </visual>
+<visual name="pier_column_target_right">
+          <pose>70.000 15.350 4.400 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>2.600 0.075 6.500</size></box></geometry>
+          <material><ambient>0.820 0.280 0.900 0.420</ambient><diffuse>0.820 0.280 0.900 0.420</diffuse></material>
+        </visual>
+<visual name="pier_column_target_label">
+          <pose>50.000 13.200 5.800 0 0 0</pose>
+          <geometry><box><size>5.400 0.080 0.550</size></box></geometry>
+          <material><ambient>0.820 0.280 0.900 1.000</ambient><diffuse>0.820 0.280 0.900 1.000</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="bridge_crack_decals">
+      <static>true</static>
+      <link name="crack_decal_link">
+        <visual name="bridge_deck_crack_1_桥梁梁体裂缝">
+          <pose>50.000 17.000 11.650 0 0 0.0000</pose>
+          <geometry><box><size>4.800 0.090 0.035</size></box></geometry>
+          <material>
+            <ambient>0.015 0.012 0.010 1</ambient>
+            <diffuse>0.015 0.012 0.010 1</diffuse>
+          </material>
+        </visual>
+<visual name="bridge_deck_crack_2_桥梁梁体裂缝">
+          <pose>50.000 17.000 11.650 0 0 -1.2120</pose>
+          <geometry><box><size>4.800 0.090 0.035</size></box></geometry>
+          <material>
+            <ambient>0.015 0.012 0.010 1</ambient>
+            <diffuse>0.015 0.012 0.010 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="inspection_sight_lines">
+      <static>true</static>
+      <link name="sight_line_link">
+        <visual name="wp_008_01_to_target_sight_line">
+          <pose>50.000 16.125 10.900 0 0 -1.5708</pose>
+          <geometry><box><size>2.811 0.050 0.050</size></box></geometry>
+          <material><ambient>1.000 0.920 0.180 0.76</ambient><diffuse>1.000 0.920 0.180 0.76</diffuse></material>
+        </visual>
+<visual name="wp_009_02_to_target_sight_line">
+          <pose>50.000 16.125 10.900 0 0 -1.5708</pose>
+          <geometry><box><size>2.811 0.050 0.050</size></box></geometry>
+          <material><ambient>1.000 0.920 0.180 0.76</ambient><diffuse>1.000 0.920 0.180 0.76</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="uav_camera_waypoints">
+      <static>true</static>
+      <link name="waypoint_marker_link">
+        <visual name="wp_001_marker">
+          <pose>7.000 7.000 2.500 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.08 0.65 0.25 0.65</ambient><diffuse>0.08 0.65 0.25 0.65</diffuse></material>
+        </visual>
+        <visual name="wp_001_camera_pose_label">
+          <pose>7.000 7.000 3.350 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+<visual name="wp_002_01_marker">
+          <pose>30.000 35.000 11.700 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
+        </visual>
+        <visual name="wp_002_01_camera_pose_label">
+          <pose>30.000 35.000 12.550 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+<visual name="wp_003_02_marker">
+          <pose>30.000 35.000 11.700 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
+        </visual>
+        <visual name="wp_003_02_camera_pose_label">
+          <pose>30.000 35.000 12.550 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+<visual name="wp_004_01_marker">
+          <pose>20.000 49.000 14.780 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
+        </visual>
+        <visual name="wp_004_01_camera_pose_label">
+          <pose>20.000 49.000 15.630 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+<visual name="wp_005_01_marker">
+          <pose>48.000 49.000 14.780 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
+        </visual>
+        <visual name="wp_005_01_camera_pose_label">
+          <pose>48.000 49.000 15.630 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+<visual name="wp_006_02_marker">
+          <pose>48.000 49.000 14.780 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
+        </visual>
+        <visual name="wp_006_02_camera_pose_label">
+          <pose>48.000 49.000 15.630 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+<visual name="wp_007_01_marker">
+          <pose>58.000 35.000 11.700 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
+        </visual>
+        <visual name="wp_007_01_camera_pose_label">
+          <pose>58.000 35.000 12.550 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+<visual name="wp_008_01_marker">
+          <pose>50.000 17.000 12.000 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
+        </visual>
+        <visual name="wp_008_01_camera_pose_label">
+          <pose>50.000 17.000 12.850 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+<visual name="wp_009_02_marker">
+          <pose>50.000 17.000 12.000 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
+        </visual>
+        <visual name="wp_009_02_camera_pose_label">
+          <pose>50.000 17.000 12.850 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+<visual name="wp_010_01_marker">
+          <pose>42.000 20.000 8.400 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
+        </visual>
+        <visual name="wp_010_01_camera_pose_label">
+          <pose>42.000 20.000 9.250 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+<visual name="wp_011_01_marker">
+          <pose>73.000 20.000 8.400 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
+        </visual>
+        <visual name="wp_011_01_camera_pose_label">
+          <pose>73.000 20.000 9.250 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+<visual name="wp_012_02_marker">
+          <pose>73.000 20.000 8.400 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
+        </visual>
+        <visual name="wp_012_02_camera_pose_label">
+          <pose>73.000 20.000 9.250 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+<visual name="wp_013_01_marker">
+          <pose>78.000 49.000 14.780 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
+        </visual>
+        <visual name="wp_013_01_camera_pose_label">
+          <pose>78.000 49.000 15.630 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+<visual name="wp_014_marker">
+          <pose>92.000 7.000 2.500 0 0 0</pose>
+          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.82 0.10 0.10 0.65</ambient><diffuse>0.82 0.10 0.10 0.65</diffuse></material>
+        </visual>
+        <visual name="wp_014_camera_pose_label">
+          <pose>92.000 7.000 3.350 0 0 0</pose>
+          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
+          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>
