@@ -35,6 +35,7 @@ fi
 echo "[4/5] Installing CrackMamba without downgrading torch"
 python -m pip install -e "${CRACKMAMBA_DIR}"
 python -m pip install timm torchinfo einops numba yacs monai==1.3.0
+python "${PROJECT_ROOT}/scripts/patch_crackmamba_local.py"
 
 echo "[5/5] Verifying CrackMamba import"
 python - <<'PY'
