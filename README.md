@@ -6,7 +6,20 @@
 [![Python](https://img.shields.io/badge/Python-3.10-blue.svg)](https://www.python.org/)
 [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-22314E.svg)](https://docs.ros.org/en/humble/)
 
-面向大跨桥梁、兼顾高边坡支护结构的无人机裂缝智能巡检原型系统。
+面向大跨桥梁、兼顾高边坡支护结构的无人机裂缝智能巡检研究型开源项目。项目研究如何将路径规划、无人机仿真飞行、裂缝分割、损伤量化和三维定位连接为可验证的工程闭环。
+
+> Research prototype for structure-aware UAV inspection, topology-aware crack segmentation, engineering quantification, and 3D defect localization.
+
+## 研究内容
+
+| 研究方向 | 核心问题 | 当前实现与验证 |
+| --- | --- | --- |
+| 结构感知路径规划 | 如何兼顾结构安全距离、拍摄距离、风险覆盖和飞行效率 | 多约束改进 A*、二维路线升维、三维 AABB 航段校验，并与原始 A*、Dijkstra 及六组消融实验对比 |
+| 拓扑感知裂缝分割 | 如何提高细长裂缝的连续性、边界质量和几何可信度 | CrackMamba、soft-clDice、容差边界约束、验证集选择的几何后处理，以及统一分割指标评价 |
+| 裂缝工程量化 | 如何从分割结果得到可审计的长度、宽度、面积和损伤信息 | mask、骨架、连通分量、像素量化、标定接口、不确定度传播和分辨率门控 |
+| 感知—规划—仿真闭环 | 如何把规划、飞行、采图、识别和空间定位放在同一任务与坐标体系中 | ROS2、PX4 SITL、Gazebo、相机采图、自动分析、ENU/NED 转换、三维反投影和缺陷报告 |
+
+研究主线不是单独展示若干算法，而是验证下面的完整链路：
 
 ```text
 结构感知路径规划
@@ -18,6 +31,8 @@
 -> 三维反投影定位
 -> 缺陷报告
 ```
+
+适用于无人机结构巡检、桥梁数字孪生、裂缝视觉检测和研究生工程实验。当前结论边界与数据条件见下文“结果边界”。
 
 ## 当前版本
 
