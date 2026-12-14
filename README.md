@@ -1,5 +1,10 @@
 # UAV Bridge Crack Inspection
 
+[![Release](https://img.shields.io/github/v/release/langdi123/uav_crack_inspection)](https://github.com/langdi123/uav_crack_inspection/releases/latest)
+[![Tests](https://github.com/langdi123/uav_crack_inspection/actions/workflows/tests.yml/badge.svg)](https://github.com/langdi123/uav_crack_inspection/actions/workflows/tests.yml)
+[![Python](https://img.shields.io/badge/Python-3.10-blue.svg)](https://www.python.org/)
+[![ROS 2](https://img.shields.io/badge/ROS%202-Humble-22314E.svg)](https://docs.ros.org/en/humble/)
+
 面向大跨桥梁、兼顾高边坡支护结构的无人机裂缝智能巡检原型系统。
 
 ```text
@@ -134,6 +139,13 @@ python scripts/run_inspection_closed_loop.py \
 - [巡检任务说明](ros2_ws/src/uav_vision_node/docs/uav_inspection_mission.md)
 - [桥梁 Gazebo 场景](ros2_ws/src/uav_vision_node/docs/bridge_gazebo_scene.md)
 - [CrackMamba 接入说明](docs/model_crackmamba.md)
+
+## 参与维护
+
+- 提交问题或功能建议前请阅读 [贡献指南](CONTRIBUTING.md)。
+- 安全问题请按 [安全策略](SECURITY.md) 私下报告。
+- 版本变化记录见 [CHANGELOG](CHANGELOG.md)。
+- 当前路线以真实研究和工程任务为准，不创建虚假使用数据或维护活动。
 
 ## 下载
 

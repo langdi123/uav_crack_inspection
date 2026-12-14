@@ -1,0 +1,14 @@
+# Changelog
+
+本文件记录公开版本的主要变化。
+
+## [v0.6.0] - 2026-12-14
+
+- 完成 16 航点、4 个唯一巡检点的 PX4 SITL 飞行闭环。
+- 增加动态 Carrot 引导、桥梁 AABB 安全回退和 ENU/NED 坐标转换。
+- 打通相机采图、Final CrackMamba 推理、几何后处理、裂缝量化和三维反投影。
+- 补充原始 A*、Dijkstra、改进 A* 对比及六组路径规划消融实验。
+- 完成固定弱标签测试集上的八方法分割对比和工程量化接口。
+- 项目测试达到 202 passed、26 skipped、49 subtests passed，ROS2 包构建通过。
+
+[v0.6.0]: https://github.com/langdi123/uav_crack_inspection/releases/tag/v0.6.0

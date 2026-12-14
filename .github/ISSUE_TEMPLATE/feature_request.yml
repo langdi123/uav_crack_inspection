@@ -1,0 +1,32 @@
+name: Feature request
+description: 提议与无人机结构巡检主线相关的改进
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: 需求与使用场景
+      description: 这个功能解决什么真实问题？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 请说明接口、数据、验证方式和可能的替代方案。
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 影响模块
+      options:
+        - 路径规划
+        - ROS2/PX4/Gazebo
+        - 裂缝分割与量化
+        - 三维定位
+        - 数据与评价
+        - 文档和工具
+    validations:
+      required: true
