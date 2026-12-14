@@ -5,7 +5,7 @@
   <version>0.6.0</version>
   <description>ROS2/PX4/Gazebo bridge crack inspection mission package</description>
   <maintainer email="gty@todo.todo">gty</maintainer>
-  <license>TODO: License declaration</license>
+  <license>Apache-2.0</license>
 
   <depend>rclpy</depend>
   <depend>std_msgs</depend>

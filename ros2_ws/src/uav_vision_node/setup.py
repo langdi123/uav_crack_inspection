@@ -25,7 +25,7 @@ setup(
     maintainer='gty',
     maintainer_email='gty@todo.todo',
     description='ROS2/PX4/Gazebo bridge crack inspection mission package',
-    license='TODO: License declaration',
+    license='Apache-2.0',
     extras_require={
         'test': [
             'pytest',

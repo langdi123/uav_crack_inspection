@@ -2,6 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/langdi123/uav_crack_inspection)](https://github.com/langdi123/uav_crack_inspection/releases/latest)
 [![Tests](https://github.com/langdi123/uav_crack_inspection/actions/workflows/tests.yml/badge.svg)](https://github.com/langdi123/uav_crack_inspection/actions/workflows/tests.yml)
+[![License](https://img.shields.io/github/license/langdi123/uav_crack_inspection)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10-blue.svg)](https://www.python.org/)
 [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-22314E.svg)](https://docs.ros.org/en/humble/)
 
@@ -151,3 +152,7 @@ python scripts/run_inspection_closed_loop.py \
 ## 下载
 
 [下载 main 分支最新源码](https://github.com/langdi123/uav_crack_inspection/archive/refs/heads/main.zip)
+
+## 许可证
+
+本项目采用 [Apache License 2.0](LICENSE)。仓库中的第三方代码、数据和媒体仍遵循各自的许可证与来源说明。
