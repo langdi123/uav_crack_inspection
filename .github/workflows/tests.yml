@@ -75,7 +75,7 @@ jobs:
           fi
           cd "$BUNDLE"
           python -m pytest tests -q
-          python src/main.py
+          PYTHONIOENCODING=cp1252 python src/main.py
           test -s output/path_planning_baseline.png
           test -s output/path_planning_visualization.html
           test -s output/crack_detection_baseline.png

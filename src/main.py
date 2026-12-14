@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from dataclasses import asdict
 
 from config import DEFAULT_PLANNER_CONFIG, OUTPUT_DIR
@@ -93,5 +94,8 @@ def run_crack_detection_demo() -> None:
 
 
 if __name__ == "__main__":
+    # The demo emits Chinese labels, including when stdout is redirected on
+    # Windows to a non-Unicode code page.
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     run_path_planning_demo()
     run_crack_detection_demo()
