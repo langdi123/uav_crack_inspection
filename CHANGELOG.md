@@ -2,9 +2,12 @@
 
 本文件记录公开版本的主要变化。
 
-## Unreleased
+## [v0.6.1] - 2026-12-14
 
 - 采用 Apache License 2.0，并补齐公开协作、自动测试与安全报告流程。
+- 将冻结几何配置纳入版本控制，使 fresh clone 可直接运行测试。
+- 增加 Ubuntu、Windows WSL2、Windows Python 核心和 Linux/macOS Python 核心发行包。
+- 强化项目研究定位、研究内容和平台能力说明。
 
 ## [v0.6.0] - 2026-12-14
 
@@ -16,3 +19,4 @@
 - 项目测试达到 202 passed、26 skipped、49 subtests passed，ROS2 包构建通过。
 
 [v0.6.0]: https://github.com/langdi123/uav_crack_inspection/releases/tag/v0.6.0
+[v0.6.1]: https://github.com/langdi123/uav_crack_inspection/releases/tag/v0.6.1

@@ -19,6 +19,7 @@ data/datasets/structure_crack/segmentation*/
 data/datasets/structure_crack/nnunet/
 crackmamba_workspace/
 output/
+dist/
 *.log
 
 # Third-party source checkouts are recreated by setup scripts

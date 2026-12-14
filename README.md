@@ -36,7 +36,7 @@
 
 ## 当前版本
 
-`v0.6.0`，仓库状态更新于 `2026-12-14`。
+`v0.6.1`，仓库状态更新于 `2026-12-14`。
 
 已完成：
 
@@ -166,7 +166,10 @@ python scripts/run_inspection_closed_loop.py \
 
 ## 下载
 
-[下载 main 分支最新源码](https://github.com/langdi123/uav_crack_inspection/archive/refs/heads/main.zip)
+- [按系统选择 v0.6.1 下载包](https://github.com/langdi123/uav_crack_inspection/releases/tag/v0.6.1)
+- [下载 main 分支最新源码](https://github.com/langdi123/uav_crack_inspection/archive/refs/heads/main.zip)
+
+平台能力说明见 [系统支持与下载说明](docs/platform_support.md)。完整 ROS2/PX4/Gazebo 仿真推荐 Ubuntu 22.04 或 Windows 10/11 的 WSL2；Windows 原生和 macOS 包面向 Python 核心功能。
 
 ## 许可证
 
