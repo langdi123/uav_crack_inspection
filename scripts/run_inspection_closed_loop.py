@@ -41,10 +41,8 @@ FINAL_MODEL_DIR = (
 )
 GEOMETRY_CONFIG_PATH = (
     PROJECT_ROOT
-    / "output"
-    / "crackmamba_final_geometry"
-    / "selection"
-    / "selected_config.json"
+    / "configs"
+    / "crackmamba_final_geometry.json"
 )
 DEFAULT_CAPTURE_DIR = (
     PROJECT_ROOT / "output" / "uav_inspection_captures_px4_sitl"

@@ -1,0 +1,10 @@
+{
+  "min_area": 8,
+  "min_elongation": 2.0,
+  "max_fill_ratio": 0.45,
+  "max_mean_width": null,
+  "selection_split": "validation",
+  "validation_cases": 60,
+  "recall_tolerance": 0.03,
+  "selected_candidate": 25
+}

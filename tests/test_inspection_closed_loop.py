@@ -398,7 +398,7 @@ class InspectionClosedLoopTest(unittest.TestCase):
             )
             self.assertTrue(
                 str(summary["config_path"]).endswith(
-                    "crackmamba_final_geometry/selection/selected_config.json"
+                    "configs/crackmamba_final_geometry.json"
                 )
             )
             self.assertEqual(

@@ -65,6 +65,7 @@ src/evaluation/                   分割评价和几何后处理
 src/training/                     拓扑与边界损失
 ros2_ws/src/uav_vision_node/      ROS2/PX4/Gazebo 任务包
 scripts/                          实验、推理、量化和报告脚本
+configs/                          可复现运行所需的冻结配置
 tests/                            项目测试
 docs/                             模型说明和设计记录
 ```
