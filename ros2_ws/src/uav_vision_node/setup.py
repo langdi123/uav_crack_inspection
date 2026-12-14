@@ -15,6 +15,10 @@ setup(
         ('share/' + package_name + '/worlds', glob('worlds/*.world')),
         ('share/' + package_name + '/launch', glob('launch/*.launch.py')),
         ('share/' + package_name + '/docs', glob('docs/*.md')),
+        (
+            'share/' + package_name + '/models/iris_inspection_camera',
+            glob('models/iris_inspection_camera/*'),
+        ),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -31,6 +35,9 @@ setup(
         'console_scripts': [
             'planner = uav_vision_node.planner:main',
             'gazebo_flight_driver = uav_vision_node.gazebo_flight_driver:main',
+            'inspection_analyzer = uav_vision_node.inspection_analyzer:main',
+            'carrot_visualizer = uav_vision_node.carrot_visualizer:main',
+            'flight_experiment_recorder = uav_vision_node.flight_experiment_recorder:main',
         ],
     },
 )

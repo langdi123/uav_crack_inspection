@@ -8,13 +8,25 @@
       <shadows>true</shadows>
     </scene>
 
+    <gui fullscreen="0">
+      <camera name="inspection_overview_camera">
+        <pose>16.000 -58.000 40.000 0 0.3494 1.1452</pose>
+        <view_controller>orbit</view_controller>
+        <projection_type>perspective</projection_type>
+      </camera>
+    </gui>
+
     <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
       <update_rate>20.0</update_rate>
     </plugin>
 
-    <include>
-      <uri>model://sun</uri>
-    </include>
+    <light name="inspection_sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 20 0 0 0</pose>
+      <diffuse>0.82 0.82 0.72 1</diffuse>
+      <specular>0.16 0.16 0.12 1</specular>
+      <direction>-0.35 0.25 -0.90</direction>
+    </light>
 
     <model name="inspection_ground_plane">
       <static>true</static>
@@ -61,6 +73,141 @@
           <geometry><box><size>48.000 0.350 1.100</size></box></geometry>
           <material><ambient>0.220 0.250 0.270 1.000</ambient><diffuse>0.220 0.250 0.270 1.000</diffuse></material>
         </visual>
+        <visual name="bridge_expansion_joint_west">
+          <pose>-22.500 0.000 3.020 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 6.700 0.055</size></box></geometry>
+          <material><ambient>0.035 0.035 0.035 1.000</ambient><diffuse>0.035 0.035 0.035 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_expansion_joint_east">
+          <pose>22.500 0.000 3.020 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 6.700 0.055</size></box></geometry>
+          <material><ambient>0.035 0.035 0.035 1.000</ambient><diffuse>0.035 0.035 0.035 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_center_lane_mark">
+          <pose>0.000 0.000 3.040 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>40.000 0.120 0.035</size></box></geometry>
+          <material><ambient>0.960 0.920 0.580 0.720</ambient><diffuse>0.960 0.920 0.580 0.720</diffuse></material>
+        </visual>
+        <visual name="box_girder_bottom_flange">
+          <pose>0.000 0.000 -0.720 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>42.000 4.200 0.220</size></box></geometry>
+          <material><ambient>0.340 0.370 0.390 1.000</ambient><diffuse>0.340 0.370 0.390 1.000</diffuse></material>
+        </visual>
+        <visual name="box_girder_web_stiffener_01">
+          <pose>-18.000 -1.780 0.850 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.160 0.160 2.550</size></box></geometry>
+          <material><ambient>0.300 0.330 0.350 1.000</ambient><diffuse>0.300 0.330 0.350 1.000</diffuse></material>
+        </visual>
+        <visual name="box_girder_web_stiffener_02">
+          <pose>-12.000 -1.780 0.850 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.160 0.160 2.550</size></box></geometry>
+          <material><ambient>0.300 0.330 0.350 1.000</ambient><diffuse>0.300 0.330 0.350 1.000</diffuse></material>
+        </visual>
+        <visual name="box_girder_web_stiffener_03">
+          <pose>-6.000 -1.780 0.850 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.160 0.160 2.550</size></box></geometry>
+          <material><ambient>0.300 0.330 0.350 1.000</ambient><diffuse>0.300 0.330 0.350 1.000</diffuse></material>
+        </visual>
+        <visual name="box_girder_web_stiffener_04">
+          <pose>0.000 -1.780 0.850 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.160 0.160 2.550</size></box></geometry>
+          <material><ambient>0.300 0.330 0.350 1.000</ambient><diffuse>0.300 0.330 0.350 1.000</diffuse></material>
+        </visual>
+        <visual name="box_girder_web_stiffener_05">
+          <pose>6.000 -1.780 0.850 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.160 0.160 2.550</size></box></geometry>
+          <material><ambient>0.300 0.330 0.350 1.000</ambient><diffuse>0.300 0.330 0.350 1.000</diffuse></material>
+        </visual>
+        <visual name="box_girder_web_stiffener_06">
+          <pose>12.000 -1.780 0.850 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.160 0.160 2.550</size></box></geometry>
+          <material><ambient>0.300 0.330 0.350 1.000</ambient><diffuse>0.300 0.330 0.350 1.000</diffuse></material>
+        </visual>
+        <visual name="box_girder_web_stiffener_07">
+          <pose>18.000 -1.780 0.850 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.160 0.160 2.550</size></box></geometry>
+          <material><ambient>0.300 0.330 0.350 1.000</ambient><diffuse>0.300 0.330 0.350 1.000</diffuse></material>
+        </visual>
+        <visual name="left_railing_post_01">
+          <pose>-21.000 3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="right_railing_post_01">
+          <pose>-21.000 -3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="left_railing_post_02">
+          <pose>-15.000 3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="right_railing_post_02">
+          <pose>-15.000 -3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="left_railing_post_03">
+          <pose>-9.000 3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="right_railing_post_03">
+          <pose>-9.000 -3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="left_railing_post_04">
+          <pose>-3.000 3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="right_railing_post_04">
+          <pose>-3.000 -3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="left_railing_post_05">
+          <pose>3.000 3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="right_railing_post_05">
+          <pose>3.000 -3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="left_railing_post_06">
+          <pose>9.000 3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="right_railing_post_06">
+          <pose>9.000 -3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="left_railing_post_07">
+          <pose>15.000 3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="right_railing_post_07">
+          <pose>15.000 -3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="left_railing_post_08">
+          <pose>21.000 3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
+        <visual name="right_railing_post_08">
+          <pose>21.000 -3.850 3.050 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.180 0.420 0.950</size></box></geometry>
+          <material><ambient>0.160 0.180 0.200 1.000</ambient><diffuse>0.160 0.180 0.200 1.000</diffuse></material>
+        </visual>
         <collision name="bridge_deck_collision">
           <pose>0.000 0.000 2.600 0 0 0</pose>
           <geometry><box><size>48.000 7.000 0.700</size></box></geometry>
@@ -68,6 +215,14 @@
         <collision name="box_girder_collision">
           <pose>0.000 0.000 0.800 0 0 0</pose>
           <geometry><box><size>40.000 3.400 2.800</size></box></geometry>
+        </collision>
+        <collision name="left_railing_collision">
+          <pose>0.000 3.850 3.450 0 0 0</pose>
+          <geometry><box><size>48.000 0.350 1.100</size></box></geometry>
+        </collision>
+        <collision name="right_railing_collision">
+          <pose>0.000 -3.850 3.450 0 0 0</pose>
+          <geometry><box><size>48.000 0.350 1.100</size></box></geometry>
         </collision>
       </link>
     </model>
@@ -85,6 +240,46 @@
           <geometry><box><size>3.200 3.200 7.600</size></box></geometry>
           <material><ambient>0.480 0.500 0.500 1.000</ambient><diffuse>0.480 0.500 0.500 1.000</diffuse></material>
         </visual>
+        <visual name="pier_cap_left">
+          <pose>30.000 17.000 7.950 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>5.800 4.800 0.700</size></box></geometry>
+          <material><ambient>0.420 0.450 0.460 1.000</ambient><diffuse>0.420 0.450 0.460 1.000</diffuse></material>
+        </visual>
+        <visual name="bearing_pad_left_north">
+          <pose>29.050 18.150 8.420 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.850 0.580 0.180</size></box></geometry>
+          <material><ambient>0.045 0.050 0.055 1.000</ambient><diffuse>0.045 0.050 0.055 1.000</diffuse></material>
+        </visual>
+        <visual name="bearing_pad_left_south">
+          <pose>30.950 15.850 8.420 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.850 0.580 0.180</size></box></geometry>
+          <material><ambient>0.045 0.050 0.055 1.000</ambient><diffuse>0.045 0.050 0.055 1.000</diffuse></material>
+        </visual>
+        <visual name="pier_crack_reference_left">
+          <pose>30.000 15.340 4.900 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.090 0.045 2.100</size></box></geometry>
+          <material><ambient>0.060 0.025 0.025 1.000</ambient><diffuse>0.060 0.025 0.025 1.000</diffuse></material>
+        </visual>
+        <visual name="pier_cap_right">
+          <pose>70.000 17.000 7.950 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>5.800 4.800 0.700</size></box></geometry>
+          <material><ambient>0.420 0.450 0.460 1.000</ambient><diffuse>0.420 0.450 0.460 1.000</diffuse></material>
+        </visual>
+        <visual name="bearing_pad_right_north">
+          <pose>69.050 18.150 8.420 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.850 0.580 0.180</size></box></geometry>
+          <material><ambient>0.045 0.050 0.055 1.000</ambient><diffuse>0.045 0.050 0.055 1.000</diffuse></material>
+        </visual>
+        <visual name="bearing_pad_right_south">
+          <pose>70.950 15.850 8.420 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.850 0.580 0.180</size></box></geometry>
+          <material><ambient>0.045 0.050 0.055 1.000</ambient><diffuse>0.045 0.050 0.055 1.000</diffuse></material>
+        </visual>
+        <visual name="pier_crack_reference_right">
+          <pose>70.000 15.340 4.900 0.0000 0.0000 0.0000</pose>
+          <geometry><box><size>0.090 0.045 2.100</size></box></geometry>
+          <material><ambient>0.060 0.025 0.025 1.000</ambient><diffuse>0.060 0.025 0.025 1.000</diffuse></material>
+        </visual>
         <collision name="pier_left_collision">
           <pose>30.000 17.000 3.800 0 0 0</pose>
           <geometry><box><size>3.200 3.200 7.600</size></box></geometry>
@@ -93,12 +288,20 @@
           <pose>70.000 17.000 3.800 0 0 0</pose>
           <geometry><box><size>3.200 3.200 7.600</size></box></geometry>
         </collision>
+        <collision name="pier_cap_left_collision">
+          <pose>30.000 17.000 7.950 0 0 0</pose>
+          <geometry><box><size>5.800 4.800 0.700</size></box></geometry>
+        </collision>
+        <collision name="pier_cap_right_collision">
+          <pose>70.000 17.000 7.950 0 0 0</pose>
+          <geometry><box><size>5.800 4.800 0.700</size></box></geometry>
+        </collision>
       </link>
     </model>
 
     <model name="inspection_uav">
       <static>false</static>
-      <pose>7.000 7.000 2.500 0 0 0</pose>
+      <pose>7.000 7.000 0.350 0 0 0</pose>
       <link name="inspection_uav_link">
         <gravity>false</gravity>
         <visual name="inspection_uav_fuselage">
@@ -310,6 +513,134 @@
         </sensor>
       </link>
     </model>
+    <model name="guidance_line_segment_01">
+      <static>false</static>
+      <pose>1.000 0.000 -50.000 0 0 0</pose>
+      <link name="guidance_line_link_01">
+        <gravity>false</gravity>
+        <kinematic>true</kinematic>
+        <visual name="guidance_line_visual_01">
+          <geometry><box><size>1.100 0.055 0.055</size></box></geometry>
+          <material>
+            <ambient>0.040 0.720 0.920 0.920</ambient>
+            <diffuse>0.080 0.820 1.000 0.920</diffuse>
+            <emissive>0.040 0.550 0.900 0.850</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="guidance_line_segment_02">
+      <static>false</static>
+      <pose>2.000 0.000 -50.000 0 0 0</pose>
+      <link name="guidance_line_link_02">
+        <gravity>false</gravity>
+        <kinematic>true</kinematic>
+        <visual name="guidance_line_visual_02">
+          <geometry><box><size>1.100 0.055 0.055</size></box></geometry>
+          <material>
+            <ambient>0.040 0.720 0.920 0.920</ambient>
+            <diffuse>0.080 0.820 1.000 0.920</diffuse>
+            <emissive>0.040 0.550 0.900 0.850</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="guidance_line_segment_03">
+      <static>false</static>
+      <pose>3.000 0.000 -50.000 0 0 0</pose>
+      <link name="guidance_line_link_03">
+        <gravity>false</gravity>
+        <kinematic>true</kinematic>
+        <visual name="guidance_line_visual_03">
+          <geometry><box><size>1.100 0.055 0.055</size></box></geometry>
+          <material>
+            <ambient>0.040 0.720 0.920 0.920</ambient>
+            <diffuse>0.080 0.820 1.000 0.920</diffuse>
+            <emissive>0.040 0.550 0.900 0.850</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="guidance_line_segment_04">
+      <static>false</static>
+      <pose>4.000 0.000 -50.000 0 0 0</pose>
+      <link name="guidance_line_link_04">
+        <gravity>false</gravity>
+        <kinematic>true</kinematic>
+        <visual name="guidance_line_visual_04">
+          <geometry><box><size>1.100 0.055 0.055</size></box></geometry>
+          <material>
+            <ambient>0.040 0.720 0.920 0.920</ambient>
+            <diffuse>0.080 0.820 1.000 0.920</diffuse>
+            <emissive>0.040 0.550 0.900 0.850</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="guidance_line_segment_05">
+      <static>false</static>
+      <pose>5.000 0.000 -50.000 0 0 0</pose>
+      <link name="guidance_line_link_05">
+        <gravity>false</gravity>
+        <kinematic>true</kinematic>
+        <visual name="guidance_line_visual_05">
+          <geometry><box><size>1.100 0.055 0.055</size></box></geometry>
+          <material>
+            <ambient>0.040 0.720 0.920 0.920</ambient>
+            <diffuse>0.080 0.820 1.000 0.920</diffuse>
+            <emissive>0.040 0.550 0.900 0.850</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="guidance_line_segment_06">
+      <static>false</static>
+      <pose>6.000 0.000 -50.000 0 0 0</pose>
+      <link name="guidance_line_link_06">
+        <gravity>false</gravity>
+        <kinematic>true</kinematic>
+        <visual name="guidance_line_visual_06">
+          <geometry><box><size>1.100 0.055 0.055</size></box></geometry>
+          <material>
+            <ambient>0.040 0.720 0.920 0.920</ambient>
+            <diffuse>0.080 0.820 1.000 0.920</diffuse>
+            <emissive>0.040 0.550 0.900 0.850</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="guidance_line_segment_07">
+      <static>false</static>
+      <pose>7.000 0.000 -50.000 0 0 0</pose>
+      <link name="guidance_line_link_07">
+        <gravity>false</gravity>
+        <kinematic>true</kinematic>
+        <visual name="guidance_line_visual_07">
+          <geometry><box><size>1.100 0.055 0.055</size></box></geometry>
+          <material>
+            <ambient>0.040 0.720 0.920 0.920</ambient>
+            <diffuse>0.080 0.820 1.000 0.920</diffuse>
+            <emissive>0.040 0.550 0.900 0.850</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="guidance_line_segment_08">
+      <static>false</static>
+      <pose>8.000 0.000 -50.000 0 0 0</pose>
+      <link name="guidance_line_link_08">
+        <gravity>false</gravity>
+        <kinematic>true</kinematic>
+        <visual name="guidance_line_visual_08">
+          <geometry><box><size>1.100 0.055 0.055</size></box></geometry>
+          <material>
+            <ambient>0.040 0.720 0.920 0.920</ambient>
+            <diffuse>0.080 0.820 1.000 0.920</diffuse>
+            <emissive>0.040 0.550 0.900 0.850</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
 
     <model name="bridge_inspection_targets">
       <static>true</static>
@@ -370,37 +701,180 @@
     <model name="bridge_crack_decals">
       <static>true</static>
       <link name="crack_decal_link">
-        <visual name="bridge_deck_crack_1_桥梁梁体裂缝">
-          <pose>50.000 17.000 11.650 0 0 0.0000</pose>
-          <geometry><box><size>4.800 0.090 0.035</size></box></geometry>
-          <material>
-            <ambient>0.015 0.012 0.010 1</ambient>
-            <diffuse>0.015 0.012 0.010 1</diffuse>
-          </material>
+        <visual name="bridge_deck_crack_01_segment_01">
+          <pose>34.415 16.925 11.560 0.0000 0.0000 0.1504</pose>
+          <geometry><box><size>0.334 0.018 0.012</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
         </visual>
-<visual name="bridge_deck_crack_2_桥梁梁体裂缝">
-          <pose>50.000 17.000 11.650 0 0 -1.2120</pose>
-          <geometry><box><size>4.800 0.090 0.035</size></box></geometry>
-          <material>
-            <ambient>0.015 0.012 0.010 1</ambient>
-            <diffuse>0.015 0.012 0.010 1</diffuse>
-          </material>
+        <visual name="bridge_deck_crack_01_segment_02">
+          <pose>34.700 16.895 11.560 0.0000 0.0000 -0.4298</pose>
+          <geometry><box><size>0.264 0.020 0.012</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
         </visual>
-      </link>
-    </model>
-
-    <model name="inspection_sight_lines">
-      <static>true</static>
-      <link name="sight_line_link">
-        <visual name="wp_008_01_to_target_sight_line">
-          <pose>50.000 16.125 10.900 0 0 -1.5708</pose>
-          <geometry><box><size>2.811 0.050 0.050</size></box></geometry>
-          <material><ambient>1.000 0.920 0.180 0.76</ambient><diffuse>1.000 0.920 0.180 0.76</diffuse></material>
+        <visual name="bridge_deck_crack_01_segment_03">
+          <pose>34.960 16.880 11.560 0.0000 0.0000 0.2783</pose>
+          <geometry><box><size>0.291 0.018 0.012</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
         </visual>
-<visual name="wp_009_02_to_target_sight_line">
-          <pose>50.000 16.125 10.900 0 0 -1.5708</pose>
-          <geometry><box><size>2.811 0.050 0.050</size></box></geometry>
-          <material><ambient>1.000 0.920 0.180 0.76</ambient><diffuse>1.000 0.920 0.180 0.76</diffuse></material>
+        <visual name="bridge_deck_crack_01_segment_04">
+          <pose>35.230 16.870 11.560 0.0000 0.0000 -0.3672</pose>
+          <geometry><box><size>0.279 0.022 0.012</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_deck_crack_01_segment_05">
+          <pose>34.900 16.950 11.560 0.0000 0.0000 0.9420</pose>
+          <geometry><box><size>0.272 0.016 0.012</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_deck_crack_01_segment_06">
+          <pose>35.070 17.090 11.560 0.0000 0.0000 0.3218</pose>
+          <geometry><box><size>0.190 0.018 0.012</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_deck_crack_01_segment_07">
+          <pose>35.250 16.950 11.560 0.0000 0.0000 0.6610</pose>
+          <geometry><box><size>0.228 0.016 0.012</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_02_segment_01">
+          <pose>33.650 15.270 9.820 0.0000 0.5105 0.0000</pose>
+          <geometry><box><size>0.573 0.012 0.050</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_02_segment_02">
+          <pose>34.200 15.270 9.730 0.0000 -0.1651 0.0000</pose>
+          <geometry><box><size>0.608 0.012 0.055</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_02_segment_03">
+          <pose>34.775 15.270 9.630 0.0000 0.4993 0.0000</pose>
+          <geometry><box><size>0.626 0.012 0.060</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_02_segment_04">
+          <pose>35.315 15.270 9.515 0.0000 -0.1313 0.0000</pose>
+          <geometry><box><size>0.535 0.012 0.052</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_02_segment_05">
+          <pose>35.880 15.270 9.365 0.0000 0.5526 0.0000</pose>
+          <geometry><box><size>0.705 0.012 0.048</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_02_segment_06">
+          <pose>35.205 15.270 9.700 0.0000 -0.9570 0.0000</pose>
+          <geometry><box><size>0.538 0.012 0.042</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_02_segment_07">
+          <pose>35.540 15.270 10.050 0.0000 -0.6255 0.0000</pose>
+          <geometry><box><size>0.444 0.012 0.036</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_02_segment_08">
+          <pose>34.660 15.270 9.520 0.0000 1.0191 0.0000</pose>
+          <geometry><box><size>0.611 0.012 0.034</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_02_segment_09">
+          <pose>34.970 15.270 9.190 0.0000 0.4366 0.0000</pose>
+          <geometry><box><size>0.331 0.012 0.030</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_02_segment_10">
+          <pose>35.750 15.270 9.665 0.0000 -0.5948 0.0000</pose>
+          <geometry><box><size>0.410 0.012 0.028</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_02_segment_11">
+          <pose>36.100 15.270 9.810 0.0000 -0.1651 0.0000</pose>
+          <geometry><box><size>0.365 0.012 0.026</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_03_segment_01">
+          <pose>48.715 15.270 9.730 0.0000 0.3935 0.0000</pose>
+          <geometry><box><size>0.574 0.012 0.038</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_03_segment_02">
+          <pose>49.265 15.270 9.660 0.0000 -0.1394 0.0000</pose>
+          <geometry><box><size>0.576 0.012 0.042</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_03_segment_03">
+          <pose>49.715 15.270 9.620 0.0000 0.4515 0.0000</pose>
+          <geometry><box><size>0.367 0.012 0.040</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_03_segment_04">
+          <pose>50.365 15.270 9.580 0.0000 -0.1077 0.0000</pose>
+          <geometry><box><size>0.372 0.012 0.040</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_03_segment_05">
+          <pose>50.755 15.270 9.510 0.0000 0.4137 0.0000</pose>
+          <geometry><box><size>0.448 0.012 0.044</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_03_segment_06">
+          <pose>51.180 15.270 9.320 0.0000 0.4266 0.0000</pose>
+          <geometry><box><size>0.483 0.012 0.038</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_03_segment_07">
+          <pose>50.350 15.270 9.800 0.0000 -1.0371 0.0000</pose>
+          <geometry><box><size>0.511 0.012 0.030</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_03_segment_08">
+          <pose>50.650 15.270 10.135 0.0000 -0.5948 0.0000</pose>
+          <geometry><box><size>0.410 0.012 0.026</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_03_segment_09">
+          <pose>49.500 15.270 9.475 0.0000 1.0191 0.0000</pose>
+          <geometry><box><size>0.458 0.012 0.024</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_04_segment_01">
+          <pose>63.950 15.270 9.750 0.0000 0.4636 0.0000</pose>
+          <geometry><box><size>0.447 0.012 0.034</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_04_segment_02">
+          <pose>64.400 15.270 9.685 0.0000 -0.1391 0.0000</pose>
+          <geometry><box><size>0.505 0.012 0.038</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_04_segment_03">
+          <pose>64.875 15.270 9.630 0.0000 0.3805 0.0000</pose>
+          <geometry><box><size>0.485 0.012 0.042</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_04_segment_04">
+          <pose>65.340 15.270 9.560 0.0000 -0.0831 0.0000</pose>
+          <geometry><box><size>0.482 0.012 0.040</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_04_segment_05">
+          <pose>65.815 15.270 9.465 0.0000 0.4551 0.0000</pose>
+          <geometry><box><size>0.523 0.012 0.036</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_04_segment_06">
+          <pose>65.210 15.270 9.720 0.0000 -1.0222 0.0000</pose>
+          <geometry><box><size>0.422 0.012 0.026</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_04_segment_07">
+          <pose>65.450 15.270 9.990 0.0000 -0.6055 0.0000</pose>
+          <geometry><box><size>0.316 0.012 0.022</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
+        </visual>
+        <visual name="bridge_web_crack_04_segment_08">
+          <pose>64.265 15.270 9.535 0.0000 0.7854 0.0000</pose>
+          <geometry><box><size>0.325 0.012 0.020</size></box></geometry>
+          <material><ambient>0.030 0.025 0.022 1.000</ambient><diffuse>0.030 0.025 0.022 1.000</diffuse></material>
         </visual>
       </link>
     </model>
@@ -408,147 +882,18 @@
     <model name="uav_camera_waypoints">
       <static>true</static>
       <link name="waypoint_marker_link">
-        <visual name="wp_001_marker">
-          <pose>7.000 7.000 2.500 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.08 0.65 0.25 0.65</ambient><diffuse>0.08 0.65 0.25 0.65</diffuse></material>
+        <visual name="ground_start_marker">
+          <pose>7.000 7.000 0.240 0 0 0</pose>
+          <geometry><sphere><radius>0.180</radius></sphere></geometry>
+          <material><ambient>0.05 0.80 0.20 0.90</ambient><diffuse>0.05 0.80 0.20 0.90</diffuse></material>
         </visual>
-        <visual name="wp_001_camera_pose_label">
-          <pose>7.000 7.000 3.350 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
-        </visual>
-<visual name="wp_002_01_marker">
-          <pose>30.000 35.000 11.700 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
-        </visual>
-        <visual name="wp_002_01_camera_pose_label">
-          <pose>30.000 35.000 12.550 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
-        </visual>
-<visual name="wp_003_02_marker">
-          <pose>30.000 35.000 11.700 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
-        </visual>
-        <visual name="wp_003_02_camera_pose_label">
-          <pose>30.000 35.000 12.550 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
-        </visual>
-<visual name="wp_004_01_marker">
-          <pose>20.000 49.000 14.780 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
-        </visual>
-        <visual name="wp_004_01_camera_pose_label">
-          <pose>20.000 49.000 15.630 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
-        </visual>
-<visual name="wp_005_01_marker">
-          <pose>48.000 49.000 14.780 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
-        </visual>
-        <visual name="wp_005_01_camera_pose_label">
-          <pose>48.000 49.000 15.630 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
-        </visual>
-<visual name="wp_006_02_marker">
-          <pose>48.000 49.000 14.780 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
-        </visual>
-        <visual name="wp_006_02_camera_pose_label">
-          <pose>48.000 49.000 15.630 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
-        </visual>
-<visual name="wp_007_01_marker">
-          <pose>58.000 35.000 11.700 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
-        </visual>
-        <visual name="wp_007_01_camera_pose_label">
-          <pose>58.000 35.000 12.550 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
-        </visual>
-<visual name="wp_008_01_marker">
-          <pose>50.000 17.000 12.000 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
-        </visual>
-        <visual name="wp_008_01_camera_pose_label">
-          <pose>50.000 17.000 12.850 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
-        </visual>
-<visual name="wp_009_02_marker">
-          <pose>50.000 17.000 12.000 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
-        </visual>
-        <visual name="wp_009_02_camera_pose_label">
-          <pose>50.000 17.000 12.850 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
-        </visual>
-<visual name="wp_010_01_marker">
-          <pose>42.000 20.000 8.400 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
-        </visual>
-        <visual name="wp_010_01_camera_pose_label">
-          <pose>42.000 20.000 9.250 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
-        </visual>
-<visual name="wp_011_01_marker">
-          <pose>73.000 20.000 8.400 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
-        </visual>
-        <visual name="wp_011_01_camera_pose_label">
-          <pose>73.000 20.000 9.250 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
-        </visual>
-<visual name="wp_012_02_marker">
-          <pose>73.000 20.000 8.400 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
-        </visual>
-        <visual name="wp_012_02_camera_pose_label">
-          <pose>73.000 20.000 9.250 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
-        </visual>
-<visual name="wp_013_01_marker">
-          <pose>78.000 49.000 14.780 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.10 0.38 0.92 0.58</ambient><diffuse>0.10 0.38 0.92 0.58</diffuse></material>
-        </visual>
-        <visual name="wp_013_01_camera_pose_label">
-          <pose>78.000 49.000 15.630 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
-        </visual>
-<visual name="wp_014_marker">
-          <pose>92.000 7.000 2.500 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
-          <material><ambient>0.82 0.10 0.10 0.65</ambient><diffuse>0.82 0.10 0.10 0.65</diffuse></material>
-        </visual>
-        <visual name="wp_014_camera_pose_label">
-          <pose>92.000 7.000 3.350 0 0 0</pose>
-          <geometry><box><size>1.250 0.080 0.340</size></box></geometry>
-          <material><ambient>0.050 0.160 0.420 1.000</ambient><diffuse>0.050 0.160 0.420 1.000</diffuse></material>
+<visual name="ground_end_marker">
+          <pose>92.000 7.000 0.240 0 0 0</pose>
+          <geometry><sphere><radius>0.180</radius></sphere></geometry>
+          <material><ambient>0.85 0.02 0.02 0.92</ambient><diffuse>0.85 0.02 0.02 0.92</diffuse></material>
         </visual>
       </link>
     </model>
+
   </world>
 </sdf>

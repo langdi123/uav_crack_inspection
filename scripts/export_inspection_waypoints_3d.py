@@ -22,13 +22,13 @@ def export_current_plan(
     output_json: Path = OUTPUT_DIR / "inspection_waypoints_3d.json",
 ) -> dict[str, int | str]:
     planner = UAVPathPlanner(PlannerConfig(**DEFAULT_PLANNER_CONFIG))
-    result = planner.plan()
+    result = planner.plan(structure_kind_filter="bridge")
     return export_inspection_waypoints_3d(
         result=result,
         planner_config=planner.config,
         output_csv=output_csv,
         output_json=output_json,
-        export_config=WaypointExportConfig(),
+        export_config=WaypointExportConfig(structure_kind_filter="bridge"),
     )
 
 

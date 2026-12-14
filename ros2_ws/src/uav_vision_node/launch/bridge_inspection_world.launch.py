@@ -21,5 +21,5 @@ def generate_launch_description():
                 "libgazebo_ros_factory.so",
             ],
             output="screen",
-        )
+        ),
     ])

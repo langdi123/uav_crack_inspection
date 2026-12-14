@@ -527,9 +527,15 @@ class UAVPathPlanner:
         grid[cfg.goal[1], cfg.goal[0]] = 0
         return grid
 
-    def plan(self) -> PlanningResult:
+    def plan(self, structure_kind_filter: str | None = None) -> PlanningResult:
         grid = self.build_demo_grid()
         targets = self._generate_inspection_targets(grid)
+        if structure_kind_filter:
+            targets = [
+                target
+                for target in targets
+                if target.structure_kind == structure_kind_filter
+            ]
         ordered_targets = self._risk_aware_order(self.config.start, targets)
         route_points = [self.config.start, *[target.point for target in ordered_targets], self.config.goal]
 

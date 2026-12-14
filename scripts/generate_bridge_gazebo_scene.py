@@ -32,6 +32,9 @@ def generate_bridge_gazebo_scene(
         for waypoint in waypoints
         if waypoint.get("role") == "inspection" and waypoint.get("structure_kind") == "bridge"
     ]
+    endpoint_waypoints = [
+        waypoint for waypoint in waypoints if waypoint.get("role") in {"ground_start", "ground_end"}
+    ]
 
     worlds_dir = package_root / "worlds"
     launch_dir = package_root / "launch"
@@ -41,29 +44,75 @@ def generate_bridge_gazebo_scene(
     docs_dir.mkdir(parents=True, exist_ok=True)
 
     world_path = worlds_dir / "bridge_inspection.world"
+    px4_world_path = worlds_dir / "bridge_inspection_px4.world"
     launch_path = launch_dir / "bridge_inspection_world.launch.py"
     notes_path = docs_dir / "bridge_gazebo_scene.md"
 
     world_path.write_text(build_world_sdf(waypoints, bridge_waypoints), encoding="utf-8")
+    px4_world_path.write_text(
+        build_world_sdf(waypoints, bridge_waypoints, include_placeholder_uav=False),
+        encoding="utf-8",
+    )
     launch_path.write_text(build_launch_file(), encoding="utf-8")
-    notes_path.write_text(build_notes(waypoint_json, world_path, launch_path, len(bridge_waypoints), len(waypoints)), encoding="utf-8")
+    notes_path.write_text(
+        build_notes(
+            project_root,
+            waypoint_json,
+            world_path,
+            px4_world_path,
+            launch_path,
+            len(bridge_waypoints),
+            len(endpoint_waypoints),
+        ),
+        encoding="utf-8",
+    )
 
     return {
         "world_path": str(world_path),
+        "px4_world_path": str(px4_world_path),
         "launch_path": str(launch_path),
         "notes_path": str(notes_path),
-        "crack_decal_count": len(bridge_waypoints),
-        "waypoint_marker_count": len(waypoints),
+        "crack_decal_count": len(bridge_crack_layouts()),
+        "waypoint_marker_count": len(endpoint_waypoints),
         "inspection_target_count": 4,
-        "sight_line_count": len(bridge_waypoints),
+        "sight_line_count": 0,
+        "nav_carrot_count": 0,
+        "guidance_line_segment_count": 8,
     }
 
 
-def build_world_sdf(waypoints: list[dict[str, object]], bridge_waypoints: list[dict[str, object]]) -> str:
-    crack_visuals = "\n".join(build_crack_decal(index, waypoint) for index, waypoint in enumerate(bridge_waypoints, start=1))
-    waypoint_markers = "\n".join(build_waypoint_marker(index, waypoint) for index, waypoint in enumerate(waypoints, start=1))
-    target_visuals = build_bridge_inspection_targets()
-    sight_lines = "\n".join(build_sight_line(index, waypoint) for index, waypoint in enumerate(bridge_waypoints, start=1))
+def build_world_sdf(
+    waypoints: list[dict[str, object]],
+    bridge_waypoints: list[dict[str, object]],
+    include_placeholder_uav: bool = True,
+) -> str:
+    crack_visuals = build_bridge_crack_visuals()
+    endpoint_waypoints = [
+        waypoint for waypoint in waypoints if waypoint.get("role") in {"ground_start", "ground_end"}
+    ]
+    waypoint_markers = "\n".join(
+        build_waypoint_marker(index, waypoint)
+        for index, waypoint in enumerate(endpoint_waypoints, start=1)
+    )
+    guidance_line_models = build_guidance_line_models()
+    target_visuals = (
+        build_bridge_inspection_targets()
+        if include_placeholder_uav
+        else ""
+    )
+    bridge_details = build_bridge_detail_visuals()
+    pier_details = build_pier_detail_visuals()
+    if include_placeholder_uav:
+        overview_camera_pose = format_gui_camera_look_at(
+            camera=(16.0, -58.0, 40.0),
+            target=(50.0, 17.0, 10.0),
+        )
+    else:
+        overview_camera_pose = format_gui_camera_look_at(
+            camera=(2.0, 1.0, 6.0),
+            target=(7.0, 7.0, 2.5),
+        )
+    uav_model = build_uav_model() if include_placeholder_uav else build_px4_uav_include()
     return f"""<?xml version="1.0" ?>
 <sdf version="1.7">
   <world name="uav_bridge_crack_inspection">
@@ -74,13 +123,25 @@ def build_world_sdf(waypoints: list[dict[str, object]], bridge_waypoints: list[d
       <shadows>true</shadows>
     </scene>
 
+    <gui fullscreen="0">
+      <camera name="inspection_overview_camera">
+        <pose>{overview_camera_pose}</pose>
+        <view_controller>orbit</view_controller>
+        <projection_type>perspective</projection_type>
+      </camera>
+    </gui>
+
     <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
       <update_rate>20.0</update_rate>
     </plugin>
 
-    <include>
-      <uri>model://sun</uri>
-    </include>
+    <light name="inspection_sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 20 0 0 0</pose>
+      <diffuse>0.82 0.82 0.72 1</diffuse>
+      <specular>0.16 0.16 0.12 1</specular>
+      <direction>-0.35 0.25 -0.90</direction>
+    </light>
 
     <model name="inspection_ground_plane">
       <static>true</static>
@@ -111,8 +172,11 @@ def build_world_sdf(waypoints: list[dict[str, object]], bridge_waypoints: list[d
         {box_visual("box_girder", (0, 0, 0.8), (40, 3.4, 2.8), (0.43, 0.46, 0.48, 1.0))}
         {box_visual("left_railing", (0, 3.85, 3.45), (48, 0.35, 1.1), (0.22, 0.25, 0.27, 1.0))}
         {box_visual("right_railing", (0, -3.85, 3.45), (48, 0.35, 1.1), (0.22, 0.25, 0.27, 1.0))}
+        {bridge_details}
         {box_collision("bridge_deck_collision", (0, 0, 2.6), (48, 7.0, 0.7))}
         {box_collision("box_girder_collision", (0, 0, 0.8), (40, 3.4, 2.8))}
+        {box_collision("left_railing_collision", (0, 3.85, 3.45), (48, 0.35, 1.1))}
+        {box_collision("right_railing_collision", (0, -3.85, 3.45), (48, 0.35, 1.1))}
       </link>
     </model>
 
@@ -121,12 +185,16 @@ def build_world_sdf(waypoints: list[dict[str, object]], bridge_waypoints: list[d
       <link name="pier_link">
         {box_visual("pier_left", (30, 17, 3.8), (3.2, 3.2, 7.6), (0.48, 0.50, 0.50, 1.0))}
         {box_visual("pier_right", (70, 17, 3.8), (3.2, 3.2, 7.6), (0.48, 0.50, 0.50, 1.0))}
+        {pier_details}
         {box_collision("pier_left_collision", (30, 17, 3.8), (3.2, 3.2, 7.6))}
         {box_collision("pier_right_collision", (70, 17, 3.8), (3.2, 3.2, 7.6))}
+        {box_collision("pier_cap_left_collision", (30, 17, 7.95), (5.8, 4.8, 0.7))}
+        {box_collision("pier_cap_right_collision", (70, 17, 7.95), (5.8, 4.8, 0.7))}
       </link>
     </model>
 
-    {build_uav_model()}
+    {uav_model}
+    {guidance_line_models}
 
     <model name="bridge_inspection_targets">
       <static>true</static>
@@ -142,22 +210,30 @@ def build_world_sdf(waypoints: list[dict[str, object]], bridge_waypoints: list[d
       </link>
     </model>
 
-    <model name="inspection_sight_lines">
-      <static>true</static>
-      <link name="sight_line_link">
-        {sight_lines}
-      </link>
-    </model>
-
     <model name="uav_camera_waypoints">
       <static>true</static>
       <link name="waypoint_marker_link">
         {waypoint_markers}
       </link>
     </model>
+
   </world>
 </sdf>
 """
+
+
+def format_gui_camera_look_at(
+    camera: tuple[float, float, float],
+    target: tuple[float, float, float],
+) -> str:
+    cam_x, cam_y, cam_z = camera
+    target_x, target_y, target_z = target
+    dx = target_x - cam_x
+    dy = target_y - cam_y
+    dz = target_z - cam_z
+    yaw = math.atan2(dy, dx)
+    pitch = math.atan2(-dz, math.hypot(dx, dy))
+    return f"{cam_x:.3f} {cam_y:.3f} {cam_z:.3f} 0 {pitch:.4f} {yaw:.4f}"
 
 
 def box_visual(name: str, pose: tuple[float, float, float], size: tuple[float, float, float], color: tuple[float, float, float, float]) -> str:
@@ -219,6 +295,106 @@ def cylinder_visual(
         </visual>"""
 
 
+def build_bridge_detail_visuals() -> str:
+    visuals: list[str] = [
+        box_visual("bridge_expansion_joint_west", (-22.5, 0, 3.02), (0.18, 6.7, 0.055), (0.035, 0.035, 0.035, 1.0)),
+        box_visual("bridge_expansion_joint_east", (22.5, 0, 3.02), (0.18, 6.7, 0.055), (0.035, 0.035, 0.035, 1.0)),
+        box_visual("bridge_center_lane_mark", (0, 0, 3.04), (40.0, 0.12, 0.035), (0.96, 0.92, 0.58, 0.72)),
+        box_visual("box_girder_bottom_flange", (0, 0, -0.72), (42.0, 4.2, 0.22), (0.34, 0.37, 0.39, 1.0)),
+    ]
+    for index, x in enumerate((-18, -12, -6, 0, 6, 12, 18), start=1):
+        visuals.append(
+            box_visual(
+                f"box_girder_web_stiffener_{index:02d}",
+                (x, -1.78, 0.85),
+                (0.16, 0.16, 2.55),
+                (0.30, 0.33, 0.35, 1.0),
+            )
+        )
+    for index, x in enumerate((-21, -15, -9, -3, 3, 9, 15, 21), start=1):
+        visuals.append(
+            box_visual(
+                f"left_railing_post_{index:02d}",
+                (x, 3.85, 3.05),
+                (0.18, 0.42, 0.95),
+                (0.16, 0.18, 0.20, 1.0),
+            )
+        )
+        visuals.append(
+            box_visual(
+                f"right_railing_post_{index:02d}",
+                (x, -3.85, 3.05),
+                (0.18, 0.42, 0.95),
+                (0.16, 0.18, 0.20, 1.0),
+            )
+        )
+    return "\n        ".join(visuals)
+
+
+def build_pier_detail_visuals() -> str:
+    visuals: list[str] = []
+    for pier_name, x in (("left", 30.0), ("right", 70.0)):
+        visuals.extend(
+            [
+                box_visual(
+                    f"pier_cap_{pier_name}",
+                    (x, 17, 7.95),
+                    (5.8, 4.8, 0.7),
+                    (0.42, 0.45, 0.46, 1.0),
+                ),
+                box_visual(
+                    f"bearing_pad_{pier_name}_north",
+                    (x - 0.95, 18.15, 8.42),
+                    (0.85, 0.58, 0.18),
+                    (0.045, 0.050, 0.055, 1.0),
+                ),
+                box_visual(
+                    f"bearing_pad_{pier_name}_south",
+                    (x + 0.95, 15.85, 8.42),
+                    (0.85, 0.58, 0.18),
+                    (0.045, 0.050, 0.055, 1.0),
+                ),
+                box_visual(
+                    f"pier_crack_reference_{pier_name}",
+                    (x, 15.34, 4.9),
+                    (0.09, 0.045, 2.1),
+                    (0.06, 0.025, 0.025, 1.0),
+                ),
+            ]
+        )
+    return "\n        ".join(visuals)
+
+
+def build_px4_uav_include() -> str:
+    return """<include>
+      <uri>model://iris_inspection_camera</uri>
+      <name>iris_inspection_camera</name>
+      <pose>7.000 7.000 0.060 0 0 0</pose>
+    </include>"""
+
+
+def build_guidance_line_models(segment_count: int = 8) -> str:
+    models: list[str] = []
+    for index in range(1, segment_count + 1):
+        models.append(f"""<model name="guidance_line_segment_{index:02d}">
+      <static>false</static>
+      <pose>{float(index):.3f} 0.000 -50.000 0 0 0</pose>
+      <link name="guidance_line_link_{index:02d}">
+        <gravity>false</gravity>
+        <kinematic>true</kinematic>
+        <visual name="guidance_line_visual_{index:02d}">
+          <geometry><box><size>1.100 0.055 0.055</size></box></geometry>
+          <material>
+            <ambient>0.040 0.720 0.920 0.920</ambient>
+            <diffuse>0.080 0.820 1.000 0.920</diffuse>
+            <emissive>0.040 0.550 0.900 0.850</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>""")
+    return "\n    ".join(models)
+
+
 def build_uav_model() -> str:
     arm_color = (0.045, 0.055, 0.065, 1.0)
     rotor_color = (0.08, 0.22, 0.42, 0.42)
@@ -226,7 +402,7 @@ def build_uav_model() -> str:
     fov_color = (0.15, 0.82, 0.95, 0.36)
     return f"""<model name="inspection_uav">
       <static>false</static>
-      <pose>7.000 7.000 2.500 0 0 0</pose>
+      <pose>7.000 7.000 0.350 0 0 0</pose>
       <link name="inspection_uav_link">
         <gravity>false</gravity>
         {box_visual("inspection_uav_fuselage", (0, 0, 0.02), (0.78, 0.42, 0.22), (0.075, 0.09, 0.115, 1.0))}
@@ -333,87 +509,266 @@ def plaque_visual(
         </visual>"""
 
 
-def build_crack_decal(index: int, waypoint: dict[str, object]) -> str:
-    x = float(waypoint.get("x_world", 50.0))
-    y = float(waypoint.get("y_world", 17.0))
-    z = min(float(waypoint.get("z_world", 12.0)), 11.65)
-    yaw = math.radians(float(waypoint.get("yaw", 0.0)))
-    crack_id = escape(str(waypoint.get("target_crack_id") or f"bridge_crack_{index}"))
-    return f"""<visual name="bridge_deck_crack_{index}_{crack_id}">
-          <pose>{x:.3f} {y:.3f} {z:.3f} 0 0 {yaw:.4f}</pose>
-          <geometry><box><size>4.800 0.090 0.035</size></box></geometry>
-          <material>
-            <ambient>0.015 0.012 0.010 1</ambient>
-            <diffuse>0.015 0.012 0.010 1</diffuse>
-          </material>
-        </visual>"""
+def bridge_crack_layouts() -> list[dict[str, object]]:
+    deck_minor_paths = (
+        {
+            "points": (
+                (-0.75, -0.10),
+                (-0.42, -0.05),
+                (-0.18, -0.16),
+                (0.10, -0.08),
+                (0.36, -0.18),
+            ),
+            "widths": (0.018, 0.020, 0.018, 0.022),
+        },
+        {
+            "points": ((-0.18, -0.16), (-0.02, 0.06), (0.16, 0.12)),
+            "widths": (0.016, 0.018),
+        },
+        {
+            "points": ((0.16, -0.12), (0.34, 0.02)),
+            "widths": (0.016,),
+        },
+    )
+    web_major_paths = (
+        {
+            "points": (
+                (-1.60, 0.36),
+                (-1.10, 0.08),
+                (-0.50, 0.18),
+                (0.05, -0.12),
+                (0.58, -0.05),
+                (1.18, -0.42),
+            ),
+            "widths": (0.050, 0.055, 0.060, 0.052, 0.048),
+        },
+        {
+            "points": ((0.05, -0.12), (0.36, 0.32), (0.72, 0.58)),
+            "widths": (0.042, 0.036),
+        },
+        {
+            "points": ((-0.50, 0.18), (-0.18, -0.34), (0.12, -0.48)),
+            "widths": (0.034, 0.030),
+        },
+        {
+            "points": ((0.58, -0.05), (0.92, 0.18), (1.28, 0.24)),
+            "widths": (0.028, 0.026),
+        },
+    )
+    web_through_support_paths = (
+        {
+            "points": (
+                (-1.55, 0.24),
+                (-1.02, 0.02),
+                (-0.45, 0.10),
+                (-0.12, -0.06),
+            ),
+            "widths": (0.038, 0.042, 0.040),
+            "occlusion_role": "before_support",
+        },
+        {
+            "points": (
+                (0.18, -0.04),
+                (0.55, 0.00),
+                (0.96, -0.18),
+                (1.40, -0.38),
+            ),
+            "widths": (0.040, 0.044, 0.038),
+            "occlusion_role": "after_support",
+        },
+        {
+            "points": ((0.22, -0.02), (0.48, 0.42), (0.82, 0.65)),
+            "widths": (0.030, 0.026),
+            "occlusion_role": "after_support",
+        },
+        {
+            "points": ((-0.62, 0.07), (-0.38, -0.32)),
+            "widths": (0.024,),
+            "occlusion_role": "before_support",
+        },
+    )
+    web_mixed_paths = (
+        {
+            "points": (
+                (-1.25, 0.25),
+                (-0.85, 0.05),
+                (-0.35, 0.12),
+                (0.10, -0.06),
+                (0.58, -0.02),
+                (1.05, -0.25),
+            ),
+            "widths": (0.034, 0.038, 0.042, 0.040, 0.036),
+        },
+        {
+            "points": ((0.10, -0.06), (0.32, 0.30), (0.58, 0.48)),
+            "widths": (0.026, 0.022),
+        },
+        {
+            "points": ((-0.85, 0.05), (-0.62, -0.18)),
+            "widths": (0.020,),
+        },
+    )
+    layouts = [
+        {
+            "target_id": "桥面特征点",
+            "surface": "deck",
+            "center": (35.0, 17.0, 11.56),
+            "damage_type": "minor_hairline",
+            "segments": _surface_segments_from_paths(
+                center=(35.0, 17.0, 11.56),
+                surface="deck",
+                paths=deck_minor_paths,
+            ),
+        },
+        {
+            "target_id": "桥侧特征点1",
+            "surface": "web",
+            "center": (35.0, 15.27, 9.60),
+            "damage_type": "major_branching",
+            "segments": _surface_segments_from_paths(
+                center=(35.0, 15.27, 9.60),
+                surface="web",
+                paths=web_major_paths,
+            ),
+        },
+        {
+            "target_id": "桥侧特征点2",
+            "surface": "web",
+            "center": (50.0, 15.27, 9.60),
+            "damage_type": "through_support",
+            "segments": _surface_segments_from_paths(
+                center=(50.0, 15.27, 9.60),
+                surface="web",
+                paths=web_through_support_paths,
+            ),
+        },
+        {
+            "target_id": "桥侧特征点3",
+            "surface": "web",
+            "center": (65.0, 15.27, 9.60),
+            "damage_type": "mixed_branching",
+            "segments": _surface_segments_from_paths(
+                center=(65.0, 15.27, 9.60),
+                surface="web",
+                paths=web_mixed_paths,
+            ),
+        },
+    ]
+    return layouts
+
+
+def _surface_segments_from_paths(
+    center: tuple[float, float, float],
+    surface: str,
+    paths: tuple[dict[str, object], ...],
+) -> list[dict[str, object]]:
+    segments: list[dict[str, object]] = []
+    for path in paths:
+        points = tuple(path["points"])
+        widths = tuple(float(width) for width in path["widths"])
+        occlusion_role = path.get("occlusion_role", "")
+        for index, (start_2d, end_2d) in enumerate(zip(points[:-1], points[1:])):
+            if surface == "deck":
+                start = (
+                    center[0] + start_2d[0],
+                    center[1] + start_2d[1],
+                    center[2],
+                )
+                end = (
+                    center[0] + end_2d[0],
+                    center[1] + end_2d[1],
+                    center[2],
+                )
+            else:
+                start = (
+                    center[0] + start_2d[0],
+                    center[1],
+                    center[2] + start_2d[1],
+                )
+                end = (
+                    center[0] + end_2d[0],
+                    center[1],
+                    center[2] + end_2d[1],
+                )
+            segment = {
+                "start": start,
+                "end": end,
+                "width": widths[index % len(widths)],
+            }
+            if occlusion_role:
+                segment["occlusion_role"] = occlusion_role
+            segments.append(segment)
+    return segments
+
+
+def build_bridge_crack_visuals() -> str:
+    visuals: list[str] = []
+    for layout_index, layout in enumerate(bridge_crack_layouts(), start=1):
+        for segment_index, segment in enumerate(
+            layout["segments"],
+            start=1,
+        ):
+            visuals.append(
+                build_crack_segment_visual(
+                    layout_index=layout_index,
+                    segment_index=segment_index,
+                    surface=str(layout["surface"]),
+                    segment=segment,
+                )
+            )
+    return "\n        ".join(visuals)
+
+
+def build_crack_segment_visual(
+    layout_index: int,
+    segment_index: int,
+    surface: str,
+    segment: dict[str, object],
+) -> str:
+    start = tuple(float(value) for value in segment["start"])
+    end = tuple(float(value) for value in segment["end"])
+    width = float(segment["width"])
+    midpoint = tuple((a + b) / 2.0 for a, b in zip(start, end))
+    dx = end[0] - start[0]
+    name_prefix = "bridge_deck_crack" if surface == "deck" else "bridge_web_crack"
+    if surface == "deck":
+        dy = end[1] - start[1]
+        length = math.hypot(dx, dy)
+        rpy = (0.0, 0.0, math.atan2(dy, dx))
+        size = (length, width, 0.012)
+    else:
+        dz = end[2] - start[2]
+        length = math.hypot(dx, dz)
+        rpy = (0.0, -math.atan2(dz, dx), 0.0)
+        size = (length, 0.012, width)
+    return box_visual_rpy(
+        f"{name_prefix}_{layout_index:02d}_segment_{segment_index:02d}",
+        midpoint,
+        rpy,
+        size,
+        (0.030, 0.025, 0.022, 1.0),
+    )
 
 
 def build_waypoint_marker(index: int, waypoint: dict[str, object]) -> str:
     x = float(waypoint.get("x_world", 0.0))
     y = float(waypoint.get("y_world", 0.0))
     z = float(waypoint.get("z_world", 1.0))
-    waypoint_id = escape(str(waypoint.get("waypoint_id", f"wp_{index:03d}")))
+    display_z = z + 0.18
     role = str(waypoint.get("role", "inspection"))
     color = {
-        "takeoff": "0.08 0.65 0.25 0.65",
-        "landing": "0.82 0.10 0.10 0.65",
-        "inspection": "0.10 0.38 0.92 0.58",
+        "ground_start": "0.05 0.80 0.20 0.90",
+        "ground_end": "0.85 0.02 0.02 0.92",
     }.get(role, "0.20 0.20 0.20 0.45")
-    return f"""<visual name="{waypoint_id}_marker">
-          <pose>{x:.3f} {y:.3f} {z:.3f} 0 0 0</pose>
-          <geometry><sphere><radius>0.42</radius></sphere></geometry>
+    marker_name = {
+        "ground_start": "ground_start_marker",
+        "ground_end": "ground_end_marker",
+    }.get(role, f"endpoint_{index:03d}_marker")
+    return f"""<visual name="{marker_name}">
+          <pose>{x:.3f} {y:.3f} {display_z:.3f} 0 0 0</pose>
+          <geometry><sphere><radius>0.180</radius></sphere></geometry>
           <material><ambient>{color}</ambient><diffuse>{color}</diffuse></material>
-        </visual>
-        {plaque_visual(f"{waypoint_id}_camera_pose_label", (x, y, z + 0.85), (1.25, 0.08, 0.34), (0.05, 0.16, 0.42, 1.0))}"""
-
-
-def build_sight_line(index: int, waypoint: dict[str, object]) -> str:
-    waypoint_id = escape(str(waypoint.get("waypoint_id", f"wp_{index:03d}")))
-    start = (
-        float(waypoint.get("x_world", 50.0)),
-        float(waypoint.get("y_world", 17.0)),
-        float(waypoint.get("z_world", 12.0)),
-    )
-    end = inspection_target_point(waypoint)
-    dx = end[0] - start[0]
-    dy = end[1] - start[1]
-    dz = end[2] - start[2]
-    horizontal = math.hypot(dx, dy)
-    if horizontal < 0.05:
-        length = max(abs(dz), 0.1)
-        midpoint = (start[0], start[1], (start[2] + end[2]) / 2)
-        return f"""<visual name="{waypoint_id}_to_target_sight_line">
-          <pose>{midpoint[0]:.3f} {midpoint[1]:.3f} {midpoint[2]:.3f} 0 0 0</pose>
-          <geometry><cylinder><radius>0.035</radius><length>{length:.3f}</length></cylinder></geometry>
-          <material><ambient>1.000 0.920 0.180 0.76</ambient><diffuse>1.000 0.920 0.180 0.76</diffuse></material>
         </visual>"""
-
-    yaw = math.atan2(dy, dx)
-    midpoint = ((start[0] + end[0]) / 2, (start[1] + end[1]) / 2, (start[2] + end[2]) / 2)
-    length = math.sqrt(dx * dx + dy * dy + dz * dz)
-    return f"""<visual name="{waypoint_id}_to_target_sight_line">
-          <pose>{midpoint[0]:.3f} {midpoint[1]:.3f} {midpoint[2]:.3f} 0 0 {yaw:.4f}</pose>
-          <geometry><box><size>{length:.3f} 0.050 0.050</size></box></geometry>
-          <material><ambient>1.000 0.920 0.180 0.76</ambient><diffuse>1.000 0.920 0.180 0.76</diffuse></material>
-        </visual>"""
-
-
-def inspection_target_point(waypoint: dict[str, object]) -> tuple[float, float, float]:
-    x = float(waypoint.get("x_world", 50.0))
-    y = float(waypoint.get("y_world", 17.0))
-    target = f"{waypoint.get('target_structure', '')} {waypoint.get('target_crack_id', '')}"
-    if "桥墩" in target:
-        return (nearest(x, (30.0, 70.0)), 15.35, 5.5)
-    if "支座" in target or "墩顶" in target:
-        return (nearest(x, (30.0, 70.0)), 17.0, 8.65)
-    if "箱梁" in target or "梁体" in target:
-        return (x, 15.25, 9.8)
-    return (x, y, 11.65)
-
-
-def nearest(value: float, candidates: tuple[float, ...]) -> float:
-    return min(candidates, key=lambda candidate: abs(candidate - value))
 
 
 def build_launch_file() -> str:
@@ -440,44 +795,57 @@ def generate_launch_description():
                 "libgazebo_ros_factory.so",
             ],
             output="screen",
-        )
+        ),
     ])
 '''
 
 
 def build_notes(
+    project_root: Path,
     waypoint_json: Path,
     world_path: Path,
+    px4_world_path: Path,
     launch_path: Path,
     crack_count: int,
     waypoint_count: int,
 ) -> str:
     return f"""# Gazebo 大跨桥梁巡检场景
 
-本场景用于 `v0.5.1` 大跨桥梁三维仿真基础版，并在 `v0.5.3` 中加入巡检无人机真实化表达。几何对象与 `inspection_waypoints_3d.json` 的 Gazebo ENU 坐标约定对齐。
+本场景面向 `v0.6.0` 演示净化方向。几何对象与 `inspection_waypoints_3d.json` 的 Gazebo ENU 坐标约定对齐，同时保留 fallback `inspection_uav` 与 PX4 `iris_inspection_camera` 两种 world 的差异。
 
 ## 输入
 
 ```text
-{waypoint_json}
+{display_path(waypoint_json, project_root)}
 ```
 
 ## 输出
 
 ```text
-{world_path}
-{launch_path}
+{display_path(world_path, project_root)}
+{display_path(px4_world_path, project_root)}
+{display_path(launch_path, project_root)}
 ```
+
+两种 world 的无人机来源不同：
+
+- fallback world `bridge_inspection.world` 含 inspection_uav 自建模型，以及其自带的相机与 FOV rays。
+- PX4 world `bridge_inspection_px4.world` 不包含 `inspection_uav`，而是 include `iris_inspection_camera`，由 PX4 SITL 提供飞行动力学与固定下倾机载相机模型。
 
 ## 场景内容
 
-- `long_span_bridge`：简化桥面板、箱梁和护栏。
-- `bridge_piers`：两个简化桥墩。
+- `long_span_bridge`：简化桥面板、箱梁、护栏、护栏立柱、伸缩缝、中心标线、箱梁底板和腹板加劲肋。
+- `bridge_piers`：两个简化桥墩，包含墩顶盖梁、支座垫块和墩身裂缝参考线。
 - `bridge_crack_decals`：由桥梁 inspection 航点生成的裂缝 decal，占位数量 `{crack_count}`。
-- `uav_camera_waypoints`：三维航点位置标记，数量 `{waypoint_count}`。蓝色球表示无人机需要到达的拍摄航点，绿色球表示起飞点，红色球表示降落点。
+- `uav_camera_waypoints`：仅保留 `{waypoint_count}` 个地面端点标记，即绿色起点和红色终点；takeoff、普通巡检航点、goal approach 与 landing 不再显示 marker 或 label。
+- `guidance_line_segment_01` 至 `guidance_line_segment_08`：无碰撞体的动态青色引导线段，由显示节点实时排列在无人机当前位置与当前追踪位置之间。
 - `bridge_inspection_targets`：桥梁被检部位标记，包括桥面板、箱梁腹板、墩顶支座区和桥墩柱身。
-- `inspection_sight_lines`：从无人机拍摄航点指向检测目标的黄色视线，用于表达“航点在看哪里”。
 - `inspection_uav`：四旋翼巡检机占位模型，包含机身、四个斜臂、电机、旋翼盘、起落架、前置云台相机和相机 FOV 射线。
+- `inspection_overview_camera`：Gazebo 初始 GUI 视角，默认从桥梁前侧斜上方观察，便于启动后直接看到桥梁、航点、无人机和飞行方向。
+
+旧版粗大蓝色静态路线柱 `transit_route_segments`、固定路线预览 `inspection_route_preview`、橙色导航球 `nav_carrot` 和静态视线 `inspection_sight_lines` 均已关闭，以减少画面杂乱和相机遮挡。当前只显示从无人机指向控制器当前 Carrot 的动态青色引导线。fallback `inspection_uav` 自身的 FOV rays 属于机体表达，继续保留。
+
+PX4 SITL 中 Carrot topic 与无人机 odometry 都使用以出生点为原点的本地 NED。`bridge_px4_sitl.launch.py` 为 visualizer 配置 `origin_ned=[7.0, 7.0, -0.06]`，先恢复世界 NED 再转换为 Gazebo ENU；fallback launch 使用零原点。PX4 `iris` 机体碰撞盒最低点约为机体中心下方 `0.055m`，因此 PX4 world 的出生高度使用 `0.06m`，避免从 `0.35m` 自由落体撞地导致预检速度估计和加速度偏置不稳定。任一输入无效或超时后，所有线段会移到地面以下隐藏。
 
 ## 检测对象表达
 
@@ -507,8 +875,15 @@ source install/setup.bash
 ros2 launch uav_vision_node bridge_inspection_world.launch.py
 ```
 
-说明：当前 world 仍是轻量几何体，目标是先对齐路径、航点、桥梁构件、无人机外形和相机视场。下一步可继续细化桥梁构件、裂缝贴图、相机云台姿态和更真实的飞行动力学。
+说明：当前 world 仍是轻量几何体，目标是先对齐路径、航点、桥梁构件、无人机外形、相机视场和演示初始视角。下一步可继续细化桥梁构件、裂缝贴图、相机云台姿态和更真实的飞行动力学。
 """
+
+
+def display_path(path: Path, project_root: Path) -> str:
+    try:
+        return path.relative_to(project_root).as_posix()
+    except ValueError:
+        return str(path)
 
 
 def resolve_path(project_root: Path, path: Path) -> Path:

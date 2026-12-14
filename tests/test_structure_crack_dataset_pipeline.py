@@ -110,6 +110,156 @@ class StructureCrackDatasetPipelineTest(unittest.TestCase):
             self.assertIn("self.num_iterations_per_epoch = 1", content)
             self.assertIn("self.num_val_iterations_per_epoch = 1", content)
 
+    def test_installs_crackmamba_thesis_short_trainer_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            trainer_dir = (
+                root
+                / "third_party"
+                / "CrackMamba"
+                / "nnunetv2"
+                / "training"
+                / "nnUNetTrainer"
+            )
+
+            install_smoke_trainer(project_root=root, trainer_dir=trainer_dir)
+
+            trainer_path = (
+                trainer_dir / "nnUNetTrainerCrackMambaThesisShort.py"
+            )
+            self.assertTrue(trainer_path.exists())
+            content = trainer_path.read_text(encoding="utf-8")
+            self.assertIn(
+                "class nnUNetTrainerCrackMambaThesisShort",
+                content,
+            )
+            self.assertIn("nnUNetTrainerCrackMambaTinySmoke", content)
+            self.assertIn("self.batch_size = 1", content)
+            self.assertIn("self.num_epochs = 20", content)
+            self.assertIn("self.num_iterations_per_epoch = 8", content)
+            self.assertIn("self.num_val_iterations_per_epoch = 2", content)
+            self.assertIn("self.save_every = 100", content)
+            self.assertIn("self.early_stop_epoch = 20", content)
+            self.assertIn("case_identifiers[:64]", content)
+            self.assertIn("case_identifiers[64:72]", content)
+            self.assertIn("def do_split", content)
+            self.assertIn("enable_deep_supervision=True", content)
+
+    def test_installs_crackmamba_topology_trainer_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            trainer_dir = (
+                root
+                / "third_party"
+                / "CrackMamba"
+                / "nnunetv2"
+                / "training"
+                / "nnUNetTrainer"
+            )
+
+            install_smoke_trainer(project_root=root, trainer_dir=trainer_dir)
+
+            trainer_path = (
+                trainer_dir / "nnUNetTrainerCrackMambaTopology.py"
+            )
+            self.assertTrue(trainer_path.exists())
+            content = trainer_path.read_text(encoding="utf-8")
+            self.assertIn(
+                "class nnUNetTrainerCrackMambaTopology",
+                content,
+            )
+            self.assertIn(
+                "nnUNetTrainerCrackMambaThesisShort",
+                content,
+            )
+            self.assertIn("TopologyAwareLoss", content)
+            self.assertIn("def _build_loss", content)
+            self.assertIn("topology_weight=0.2", content)
+            self.assertIn("iterations=5", content)
+
+    def test_installs_crackmamba_topology_boundary_trainer_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            trainer_dir = (
+                root
+                / "third_party"
+                / "CrackMamba"
+                / "nnunetv2"
+                / "training"
+                / "nnUNetTrainer"
+            )
+
+            install_smoke_trainer(project_root=root, trainer_dir=trainer_dir)
+
+            boundary_path = (
+                trainer_dir / "nnUNetTrainerCrackMambaBoundary.py"
+            )
+            self.assertTrue(boundary_path.exists())
+            boundary_content = boundary_path.read_text(encoding="utf-8")
+            self.assertIn(
+                "class nnUNetTrainerCrackMambaBoundary",
+                boundary_content,
+            )
+            self.assertIn("BoundaryAwareLoss", boundary_content)
+            self.assertIn("boundary_weight=0.1", boundary_content)
+            trainer_path = (
+                trainer_dir
+                / "nnUNetTrainerCrackMambaTopologyBoundary.py"
+            )
+            self.assertTrue(trainer_path.exists())
+            content = trainer_path.read_text(encoding="utf-8")
+            self.assertIn(
+                "class nnUNetTrainerCrackMambaTopologyBoundary",
+                content,
+            )
+            self.assertIn(
+                "nnUNetTrainerCrackMambaThesisShort",
+                content,
+            )
+            self.assertIn("TopologyBoundaryAwareLoss", content)
+            self.assertIn("topology_weight=0.2", content)
+            self.assertIn("boundary_weight=0.1", content)
+            self.assertIn("iterations=5", content)
+            self.assertIn("boundary_tolerance=2", content)
+
+    def test_installs_crackmamba_final_trainer_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            trainer_dir = (
+                root
+                / "third_party"
+                / "CrackMamba"
+                / "nnunetv2"
+                / "training"
+                / "nnUNetTrainer"
+            )
+
+            install_smoke_trainer(project_root=root, trainer_dir=trainer_dir)
+
+            trainer_path = trainer_dir / "nnUNetTrainerCrackMambaFinal.py"
+            self.assertTrue(trainer_path.exists())
+            content = trainer_path.read_text(encoding="utf-8")
+            self.assertIn(
+                "class nnUNetTrainerCrackMambaFinal",
+                content,
+            )
+            self.assertIn(
+                "nnUNetTrainerCrackMambaTopologyBoundary",
+                content,
+            )
+            self.assertIn("self.batch_size = 1", content)
+            self.assertIn("self.num_epochs = 30", content)
+            self.assertIn("self.num_iterations_per_epoch = 16", content)
+            self.assertIn("self.num_val_iterations_per_epoch = 4", content)
+            self.assertIn("self.early_stop_epoch = 30", content)
+            self.assertIn("len(case_identifiers) < 144", content)
+            self.assertIn("case_identifiers[:128]", content)
+            self.assertIn("case_identifiers[128:144]", content)
+            self.assertIn(
+                "128 train / 16 validation",
+                content,
+            )
+
     def test_patches_crackmamba_training_entry_without_forcing_gpu_one(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
@@ -195,6 +345,58 @@ class StructureCrackDatasetPipelineTest(unittest.TestCase):
             content = preprocessor.read_text(encoding="utf-8")
             self.assertTrue(patched)
             self.assertIn('foreground_intensity_properties_per_channel.get(str(c), foreground_intensity_properties_per_channel["0"])', content)
+
+    def test_patches_crackmamba_predictor_for_trusted_checkpoint_loading(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            base = root / "third_party" / "CrackMamba" / "nnunetv2"
+            run_entry = base / "run" / "run_training.py"
+            trainer = (
+                base
+                / "training"
+                / "nnUNetTrainer"
+                / "nnUNetTrainer.py"
+            )
+            preprocessor = (
+                base
+                / "preprocessing"
+                / "preprocessors"
+                / "default_preprocessor.py"
+            )
+            predictor = base / "inference" / "predict_from_raw_data.py"
+            for path in [run_entry, trainer, preprocessor, predictor]:
+                path.parent.mkdir(parents=True, exist_ok=True)
+            run_entry.write_text("import os\n", encoding="utf-8")
+            trainer.write_text("# trainer fixture\n", encoding="utf-8")
+            preprocessor.write_text("# preprocessor fixture\n", encoding="utf-8")
+            predictor.write_text(
+                "checkpoint = torch.load(path,\n"
+                "                        map_location=torch.device('cpu'))\n"
+                "        prediction = self.network(x)\n"
+                "                prediction += torch.flip("
+                "self.network(torch.flip(x, (*axes,))), (*axes,))\n",
+                encoding="utf-8",
+            )
+
+            patched = patch_crackmamba_checkout(
+                project_root=root,
+                run_training_path=run_entry,
+                trainer_path=trainer,
+                preprocessor_path=preprocessor,
+                predictor_path=predictor,
+            )
+
+            content = predictor.read_text(encoding="utf-8")
+            self.assertTrue(patched)
+            self.assertIn("weights_only=False", content)
+            self.assertIn(
+                "if isinstance(prediction, (list, tuple))",
+                content,
+            )
+            self.assertIn(
+                "mirrored_prediction = self.network",
+                content,
+            )
 
     def test_imports_sdnet2018_structure_domains_and_balanced_sample_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

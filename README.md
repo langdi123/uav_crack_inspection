@@ -1,6 +1,31 @@
 # UAV Crack Inspection
 
-面向高边坡支护结构、大跨桥梁等工程结构表面的无人机裂缝巡检原型项目。当前阶段已经完成结构感知路径规划可视化、公开结构裂缝种子数据接入、裂缝检测与量化基线。后续继续补充深度学习分割、三维定位与多源数据融合模块。
+面向高边坡支护结构、大跨桥梁等工程结构表面的无人机裂缝巡检原型项目。当前已经形成结构感知路径规划、裂缝分割与量化、三维航点、Gazebo/ROS2/PX4 联合仿真和三维病害定位的原型链路。
+
+## v0.6.0 当前状态（2026-06-25）
+
+`v0.5.5` 的 PX4 SITL 47 航点起飞、巡检复拍、返航、`NAV_LAND` 和 disarm 闭环已于 2026-06-24 实跑验证。该事实继续保留。
+
+`v0.6.0` 在上述基线上增加：
+
+- 动态 Carrot 前视引导，前视距离随速度和前方曲率变化。
+- `transit`、`retreat`、`goal_approach` 连续角色范围内的路线投影与连续推进。
+- 共享桥梁 AABB 安全约束；前方不安全时缩短 Carrot，完全受阻时发布当前位置 hold。
+- 非有限 odometry 拒收、odometry 超时判定与过期数据降级。
+- 当前桥梁任务固定为 16 个航点，依次巡检桥面特征点和 3 个桥侧特征点；每个特征点只访问一次，随后直接撤离并前往终点。
+- Gazebo 场景净化：取消橙色 Carrot 球和固定整条路线，只显示从无人机当前位置指向当前 Carrot 的动态青色引导线。
+- 修正 PX4 本地 NED 与 Gazebo 世界 ENU 的原点偏差，动态引导线两端使用同一世界坐标基准。
+- 独立 `carrot_visualizer` 节点，以及 PX4 SITL、`set_entity_state` fallback 两个 launch。
+
+状态边界：
+
+```text
+v0.6.0 代码实现：已完成
+v0.6.0 自动测试与 ROS2 构建：2026-06-26 验证，117 个测试运行（116 通过、1 跳过），ROS2 包构建成功
+v0.6.0 PX4 SITL 完整起飞-巡检-返航-落地实跑：尚待用户人工验收
+```
+
+不能将 `v0.5.5` 的实跑结果直接写成 `v0.6.0` 已实跑。
 
 ## 项目目标
 
@@ -14,7 +39,7 @@
 
 ## 当前完成状态
 
-当前版本正在进入 `v0.4.3` 小目标：在 SDNET2018 结构裂缝弱标签数据集上跑通 CrackMamba 最小训练/推理闭环。数据准备与体检已经完成，当前主要阻塞是 CrackMamba selective-scan CUDA 后端依赖安装。
+当前主线为 `v0.6.0` 动态 Carrot 引导与演示净化的人工实跑验收。CrackMamba/Mamba 后端、Tiny U-Net、三维航点、Gazebo 场景和 `v0.5.5` PX4 SITL 闭环均已有基础验证记录。
 
 已完成内容：
 
@@ -39,10 +64,10 @@
 - 输出裂缝二值掩膜、裂缝骨架、检测叠加图和量化指标。
 - 支持批量生成 4 张真实图片的检测返回样例。
 
-当前阶段可作为版本：
+当前本地阶段：
 
 ```text
-v0.4.2 SDNET2018 结构方向导入与弱标签样本闭环
+v0.6.0 动态 Carrot、连续角色引导、AABB 安全回退与场景净化（待 PX4 SITL 人工实跑验收）
 ```
 
 历史阶段：
@@ -769,12 +794,13 @@ python3 scripts/generate_bridge_gazebo_scene.py
 当前场景内容：
 
 ```text
-long_span_bridge: 桥面板、箱梁、护栏
-bridge_piers: 两个简化桥墩
+long_span_bridge: 桥面板、箱梁、护栏、护栏立柱、伸缩缝、中心标线、箱梁底板和腹板加劲肋
+bridge_piers: 两个简化桥墩，包含墩顶盖梁、支座垫块和墩身裂缝参考线
 bridge_crack_decals: 2 个桥梁裂缝 decal 占位
 uav_camera_waypoints: 14 个三维航点标记
 bridge_inspection_targets: 4 类桥梁被检部位标记
 inspection_sight_lines: 2 条航点到目标的相机视线
+inspection_overview_camera: 默认 Gazebo 总览视角
 ```
 
 图中语义约定：
@@ -858,6 +884,8 @@ ros2 launch uav_vision_node bridge_inspection_mission.launch.py \
 实时 Gazebo 飞行演示：
 
 ```bash
+cd /home/gty/Projects/uav_crack_inspection
+bash scripts/cleanup_gazebo_ros.sh
 cd /home/gty/Projects/uav_crack_inspection/ros2_ws
 source /opt/ros/humble/setup.bash
 colcon build --packages-select uav_vision_node
@@ -866,6 +894,28 @@ ros2 launch uav_vision_node bridge_realtime_flight.launch.py
 ```
 
 说明：这个 launch 会同时启动桥梁 Gazebo 场景、`gazebo_flight_driver` 和 `uav_inspection_planner`。`gazebo_flight_driver` 会订阅 `/fmu/in/trajectory_setpoint`，通过 Gazebo `/set_entity_state` 移动 `inspection_uav` 模型，并发布 `/fmu/out/vehicle_odometry`，让 planner 按真实位置反馈切换航点。
+
+Gazebo world 已设置默认 GUI 视角 `inspection_overview_camera`，启动后会从桥梁前侧斜上方观察，方便第一眼看到桥梁、蓝色巡检航点、无人机初始位置和飞行方向。
+
+实时 launch 会先启动带 GUI 的 Gazebo world，约 10 秒后启动 `gazebo_flight_driver`，约 12 秒后启动 `uav_inspection_planner`。这样可以避开 world 还没加载完时节点反复等待服务和里程计导致的终端刷屏。为了保证 WSL 桌面环境中有画面，world launch 使用 Gazebo Classic 稳定入口 `gazebo --verbose ...` 并输出到 screen。
+
+不要再把 GUI 拆成单独 `gzclient` 进程：本机上单独 `gzclient` 可能 `exit -6`，导致后台飞行正常但没有画面。也不要给 GUI 启动入口强行设置 `ALSOFT_DRIVERS=null` 或强行清空 `GAZEBO_MODEL_DATABASE_URI`，这可能让 `gazebo` 直接退出。
+
+演示模式已做加速和诊断：
+
+```text
+speed_mps: 12.0
+waypoint_hold_ticks: 8
+image_capture_interval_s: 1.0
+model_update_period_s: 0.1
+capture_settle_ticks: 3
+```
+
+如果无人机很久不动，优先检查是否有旧 `gzserver/gzclient/planner/gazebo_flight_driver` 残留。旧进程会占用 Gazebo master 端口，导致新 launch 连接到旧 world 或收到重复 setpoint。先运行 `bash scripts/cleanup_gazebo_ros.sh` 再启动。`gazebo_flight_driver` 现在会打印收到的 setpoint 和剩余距离，用来判断它是在等待 Gazebo 服务，还是正在飞向目标。
+
+若终端反复出现 `failed to send response to /set_entity_state (timeout)`，通常是 Gazebo 状态服务被过密请求打满。当前 driver 已改成保留未完成的 service future、10Hz 更新模型，并在前一个 `/set_entity_state` 未返回时跳过本轮可视更新。planner 也只在到达 inspection 航点后保存相机帧，避免飞行途中对同一航点持续刷屏。
+
+采图还加入了 `capture_settle_ticks`，到达巡检航点后会等待几个 planner tick 再保存图像。这样同一位置切换 yaw 的复拍航点不会刚切换就保存旧朝向图像。
 
 节点行为：
 
@@ -936,3 +986,78 @@ ros2 launch uav_vision_node bridge_realtime_flight.launch.py
 4. 相机/云台真实化：让 FOV、云台 pitch/yaw、拍摄距离和保存图像严格对应。
 5. 感知闭环真实化：将采集图像接入 CrackMamba/Tiny U-Net mask、裂缝量化和三维反投影定位。
 ```
+
+## v0.6.0 启动、监视与人工验收
+
+修改 ROS2 包后先清理、构建并加载安装空间：
+
+```bash
+cd /home/gty/Projects/uav_crack_inspection
+bash scripts/cleanup_gazebo_ros.sh
+source /opt/ros/humble/setup.bash
+cd ros2_ws
+colcon build --packages-select uav_vision_node --symlink-install
+source install/setup.bash
+cd ..
+```
+
+PX4 SITL launch：
+
+```bash
+export PX4_AUTOPILOT_DIR=/home/gty/PX4-Autopilot
+bash scripts/check_px4_sitl_env.sh
+ros2 launch uav_vision_node bridge_px4_sitl.launch.py \
+  px4_root:=/home/gty/PX4-Autopilot \
+  px4_model:=iris_depth_camera \
+  waypoint_json:=/home/gty/Projects/uav_crack_inspection/output/inspection_waypoints_3d.json \
+  capture_dir:=/home/gty/Projects/uav_crack_inspection/output/uav_inspection_captures_px4_sitl
+```
+
+稳定 fallback launch：
+
+```bash
+ros2 launch uav_vision_node bridge_realtime_flight.launch.py \
+  waypoint_json:=/home/gty/Projects/uav_crack_inspection/output/inspection_waypoints_3d.json \
+  capture_dir:=/home/gty/Projects/uav_crack_inspection/output/uav_inspection_captures
+```
+
+主要参数：
+
+- `px4_root`：PX4-Autopilot 根目录。
+- `px4_model`：PX4 Gazebo Classic 模型，默认 `iris_depth_camera`。
+- `world_path`：PX4 专用桥梁 world。
+- `waypoint_json`：三维任务 JSON。
+- `capture_dir`：相机与分析输出目录。
+- `dynamic_guidance_enabled`：是否启用动态 Carrot。
+- `guidance_*`：前视距离、速度增益、曲率增益、投影窗口和安全采样步长。
+- `odometry_timeout_s`：odometry 新鲜度超时，两个 launch 当前均为 `2.0` 秒。
+
+引导监视 topics：
+
+```bash
+ros2 topic echo /uav/guidance/carrot_ned
+ros2 topic echo /uav/guidance/status
+```
+
+`/uav/guidance/carrot_ned` 为 `[north, east, down, yaw]`。`/uav/guidance/status` 为 JSON 字符串，包含当前角色、路线进度、Carrot 进度、前视距离、横向误差、`safety_limited` 和 `holding_for_safety`。
+
+`carrot_visualizer` 同时订阅 Carrot topic 和无人机 odometry，并通过 Gazebo `/set_entity_state` 顺序更新 8 个短线段，形成“无人机 -> 当前追踪位置”的动态青色引导线。它不发布 `/fmu/in/trajectory_setpoint`、不发 PX4 命令，不参与控飞；任一输入无效或超过 2 秒未更新时自动隐藏引导线。
+
+人工验收时应确认：
+
+1. Gazebo 中没有橙色 Carrot 球，也没有固定整条规划路线或旧版蓝色静态路线柱。
+2. 仅显示一条从无人机当前位置指向当前追踪位置的动态青色引导线，且两端无固定坐标偏差。
+3. 无人机按“桥面特征点 -> 桥侧特征点 1 -> 桥侧特征点 2 -> 桥侧特征点 3 -> 终点”执行，各特征点只访问一次。
+4. 两个 guidance topics 持续输出有限数值，状态中的角色和进度随任务变化。
+5. 无人机完整完成起飞、连续巡检、返航、`NAV_LAND`、接地和 disarm。
+6. 日志中能找到 Offboard/arming、`Goal approach complete; PX4 NAV_LAND command sent.`、disarm 和 mission complete。
+
+需要保存日志时可重定向，不要求生成 ZIP：
+
+```bash
+mkdir -p output/logs
+ros2 launch uav_vision_node bridge_px4_sitl.launch.py \
+  2>&1 | tee output/logs/v0.6.0_px4_sitl_acceptance.log
+```
+
+`scripts/package_px4_sitl_demo.py` 仅保留为按需交付工具，不是每次验证或每个版本的默认步骤。

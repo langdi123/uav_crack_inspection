@@ -42,7 +42,16 @@ class TrainSummary:
 
 
 class NnUNetPngDataset(Dataset):
-    def __init__(self, dataset_dir: Path, split: str, image_size: int, limit: int | None = None) -> None:
+    def __init__(
+        self,
+        dataset_dir: Path,
+        split: str,
+        image_size: int,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> None:
+        if offset < 0:
+            raise ValueError("offset must not be negative")
         self.dataset_dir = dataset_dir
         self.split = split
         self.image_size = image_size
@@ -54,7 +63,8 @@ class NnUNetPngDataset(Dataset):
             label_path = dataset_dir / label_dir / f"{case_id}.png"
             if label_path.exists():
                 pairs.append((image_path, label_path))
-        self.pairs = pairs[:limit] if limit is not None else pairs
+        selected = pairs[offset:]
+        self.pairs = selected[:limit] if limit is not None else selected
         if not self.pairs:
             raise ValueError(f"No image/label pairs found for split {split!r} in {dataset_dir}")
 
@@ -194,10 +204,16 @@ def train_one_epoch(
     optimizer: torch.optim.Optimizer,
     loss_fn: nn.Module,
     device: torch.device,
+    max_batches: int | None = None,
 ) -> float:
+    if max_batches is not None and max_batches < 1:
+        raise ValueError("max_batches must be positive")
     model.train()
     total_loss = 0.0
-    for images, masks, _case_ids in loader:
+    sample_count = 0
+    for batch_index, (images, masks, _case_ids) in enumerate(loader):
+        if max_batches is not None and batch_index >= max_batches:
+            break
         images = images.to(device)
         masks = masks.to(device)
         optimizer.zero_grad(set_to_none=True)
@@ -206,20 +222,37 @@ def train_one_epoch(
         loss.backward()
         optimizer.step()
         total_loss += float(loss.item()) * images.shape[0]
-    return total_loss / len(loader.dataset)
+        sample_count += images.shape[0]
+    if sample_count == 0:
+        raise ValueError("training loader did not yield a batch")
+    return total_loss / sample_count
 
 
 @torch.no_grad()
-def evaluate(model: nn.Module, loader: DataLoader, loss_fn: nn.Module, device: torch.device) -> float:
+def evaluate(
+    model: nn.Module,
+    loader: DataLoader,
+    loss_fn: nn.Module,
+    device: torch.device,
+    max_batches: int | None = None,
+) -> float:
+    if max_batches is not None and max_batches < 1:
+        raise ValueError("max_batches must be positive")
     model.eval()
     total_loss = 0.0
-    for images, masks, _case_ids in loader:
+    sample_count = 0
+    for batch_index, (images, masks, _case_ids) in enumerate(loader):
+        if max_batches is not None and batch_index >= max_batches:
+            break
         images = images.to(device)
         masks = masks.to(device)
         logits = model(images)
         loss = loss_fn(logits, masks)
         total_loss += float(loss.item()) * images.shape[0]
-    return total_loss / len(loader.dataset)
+        sample_count += images.shape[0]
+    if sample_count == 0:
+        raise ValueError("validation loader did not yield a batch")
+    return total_loss / sample_count
 
 
 @torch.no_grad()
