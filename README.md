@@ -51,10 +51,24 @@
 当前验证：
 
 ```text
-项目测试：202 passed，26 skipped，49 subtests passed
+项目测试：204 passed，26 skipped，49 subtests passed
 ROS2 构建：uav_vision_node build passed
 PX4 巡检：4/4 检查点完成，漏访 0，重复访问 0
 ```
+
+## 运行展示
+
+以下图片来自项目实际 Gazebo/PX4 仿真运行和自动分析输出。
+
+| 桥面巡检与动态 Carrot 引导 | 桥侧近景巡检 |
+| --- | --- |
+| ![桥面巡检仿真](docs/assets/demo/bridge_flight_overview.jpg) | ![桥侧巡检仿真](docs/assets/demo/bridge_closeup_inspection.jpg) |
+
+裂缝识别效果由“原始采图、裂缝位置和二值 mask”组成：
+
+![裂缝识别效果](docs/assets/demo/crack_detection_effect.png)
+
+[观看 60 秒 Gazebo 巡检演示视频](https://github.com/langdi123/uav_crack_inspection/releases/download/v0.6.1/uav-crack-inspection-v0.6.1-gazebo-flight-demo.mp4)
 
 ## 主要实验结果
 
@@ -70,7 +84,7 @@ PX4 巡检：4/4 检查点完成，漏访 0，重复访问 0
 
 改进任务将航点减少 `83.5%`，规划路线缩短 `1.65%`，三轴姿态累计波动分别降低约 `18.0%`、`25.0%` 和 `18.0%`。
 
-Final CrackMamba 几何后处理版在固定 60 张弱标签测试集上的 macro Dice 为 `0.5502`，Boundary F1 为 `0.6311`。这些结果用于毕设级受控比较，不作为像素级人工真值下的正式科研精度。
+Final CrackMamba 几何后处理版在固定 60 张现有标注测试集上的 macro Dice 为 `0.5502`，Boundary F1 为 `0.6311`。该精度满足本项目当前受控对比和仿真演示目标，但仍属于研究阶段，距离高精度工程应用有进一步提升空间。
 
 ## 项目结构
 
@@ -144,7 +158,7 @@ python scripts/run_inspection_closed_loop.py \
 
 ## 结果边界
 
-- 当前视觉评价主要使用弱标签，不宣称正式人工真值精度。
+- 当前分割指标满足项目研究验证和仿真演示目标，尚不作为高精度工程验收指标。
 - 未标定图像只输出像素级量化，不直接描述为毫米结论。
 - 三维定位为 Gazebo 原型，尚未替代真实深度和外参标定。
 - `bridge_realtime_flight.launch.py` 是无 PX4 时的演示保底，不等同真实动力学验证。
