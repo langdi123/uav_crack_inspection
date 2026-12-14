@@ -117,6 +117,14 @@ python src/main.py
 
 成功后打开 `output/path_planning_visualization.html` 查看路径动画；另有 `path_planning_baseline.png` 和 `crack_detection_baseline.png`。这是不需要模型权重的基础演示，不是 CrackMamba 推理。
 
+### 不用 GPU 复算一张裂缝的尺寸
+
+```bash
+python scripts/run_crack_measurement_demo.py
+```
+
+从仓库附带的仿真采图与现成掩码生成 CSV、JSON 和叠加图。[查看样例来源、预期数值和输出](examples/crack_measurement/README.md)。本例只复算像素尺寸，不重跑模型。
+
 ### 生成三维任务和场景
 
 ```bash

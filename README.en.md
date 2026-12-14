@@ -41,6 +41,8 @@ python src/main.py
 
 Open `output/path_planning_visualization.html` for the route animation. The demo also saves `path_planning_baseline.png` and `crack_detection_baseline.png`. This is the image-processing baseline; it does not require PX4, Gazebo, or trained model weights.
 
+To reproduce pixel-level crack measurements on CPU from a bundled Gazebo image and an existing binary mask, run `python scripts/run_crack_measurement_demo.py`. It writes CSV, JSON, and an overlay without re-running the model. See the [sample and reference values](examples/crack_measurement/README.md).
+
 For the complete simulation, see the [PX4 SITL guide](ros2_ws/src/uav_vision_node/docs/px4_sitl_integration.md). For offline CrackMamba inference, see the [model guide](docs/model_crackmamba.md) and the [command example](README.md#运行离线闭环). Use `--model-dir` to select your model and `--inference-python` if inference runs in a separate Python environment.
 
 Project code is licensed under [Apache 2.0](LICENSE). Third-party materials retain their own terms.

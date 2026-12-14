@@ -11,6 +11,29 @@ from PIL import Image
 
 
 class CrackEngineeringQuantificationTest(unittest.TestCase):
+    def test_bundled_cpu_example_matches_reference_and_writes_outputs(self) -> None:
+        from scripts.run_crack_measurement_demo import SAMPLE_DIR, run_demo
+
+        expected = json.loads((SAMPLE_DIR / "expected.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            output = Path(temporary_directory)
+            result = run_demo(output)
+            for field, value in expected.items():
+                with self.subTest(field=field):
+                    if isinstance(value, float):
+                        self.assertAlmostEqual(result[field], value, places=9)
+                    else:
+                        self.assertEqual(result[field], value)
+            saved = json.loads((output / "measurement.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved, result)
+            with (output / "measurement.csv").open(newline="", encoding="utf-8") as stream:
+                [row] = list(csv.DictReader(stream))
+            self.assertEqual(row["area_px"], str(expected["area_px"]))
+            self.assertEqual(row["length_mm"], "")
+            with Image.open(output / "overlay.png") as overlay:
+                self.assertEqual(overlay.width, 848)
+                self.assertGreater(overlay.height, 480)
+
     def test_measures_one_pixel_horizontal_crack(self) -> None:
         from src.core.crack_engineering_quantification import (
             measure_crack_mask,
