@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UAV Bridge Crack Inspection | Open-Source Research Prototype</title>
+  <meta name="description" content="An open-source UAV bridge inspection prototype combining structure-aware A*, ROS 2, PX4 SITL, Gazebo, CrackMamba segmentation, and 3D defect localization.">
+  <link rel="canonical" href="https://langdi123.github.io/uav_crack_inspection/">
+  <link rel="alternate" hreflang="en" href="https://langdi123.github.io/uav_crack_inspection/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://langdi123.github.io/uav_crack_inspection/zh.html">
+  <link rel="alternate" hreflang="x-default" href="https://langdi123.github.io/uav_crack_inspection/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UAV Bridge Crack Inspection">
+  <meta property="og:description" content="From simulated UAV flight to crack measurement and 3D localization.">
+  <meta property="og:url" content="https://langdi123.github.io/uav_crack_inspection/">
+  <meta property="og:image" content="https://langdi123.github.io/uav_crack_inspection/assets/social-preview.jpg">
+  <meta property="og:image:alt" content="Project title and a screenshot of simulated bridge inspection in Gazebo">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top wrap">
+    <a class="brand" href="./">UAV / BRIDGE INSPECTION</a>
+    <nav aria-label="Languages"><span aria-current="page">EN</span> <a href="zh.html" lang="zh-Hans">中文</a></nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <p class="eyebrow">OPEN-SOURCE RESEARCH PROTOTYPE</p>
+        <h1 id="title">UAV Bridge<br>Crack Inspection</h1>
+        <p>From planning a safe inspection route to locating a crack in 3D. Built for controlled bridge inspection experiments in simulation.</p>
+        <div class="links">
+          <a class="button" href="https://github.com/langdi123/uav_crack_inspection/releases/latest">Download</a>
+          <a href="https://github.com/langdi123/uav_crack_inspection/blob/main/README.en.md">Read the docs</a>
+        </div>
+      </div>
+      <figure>
+        <img src="assets/bridge_flight_overview.jpg" width="1280" height="754" alt="UAV over a simulated bridge deck, with a cyan guidance line">
+        <figcaption>Gazebo flight recording · bridge deck inspection</figcaption>
+      </figure>
+    </section>
+    <section aria-labelledby="research">
+      <p class="eyebrow">RESEARCH</p>
+      <h2 id="research">Four parts of one inspection workflow</h2>
+      <ol class="cards">
+        <li><h3>Structure-aware planning</h3><p>Multi-constraint 2D A*, followed by 3D waypoint generation and bridge clearance checks.</p></li>
+        <li><h3>Simulated flight and capture</h3><p>ROS 2, PX4 SITL, and Gazebo execute the inspection route and capture images at the target points.</p></li>
+        <li><h3>Crack segmentation</h3><p>CrackMamba with topology and boundary losses and validation-selected geometric filtering.</p></li>
+        <li><h3>Measurement and 3D localization</h3><p>Crack masks support geometric measurements and projection into the simulated bridge scene.</p></li>
+      </ol>
+    </section>
+    <section aria-labelledby="results">
+      <p class="eyebrow">CONTROLLED EXPERIMENTS</p>
+      <h2 id="results">Example output and results</h2>
+      <figure>
+        <img src="assets/crack_detection_effect.png" width="2568" height="508" loading="lazy" alt="Three panels: simulated camera image, highlighted crack, and binary mask">
+        <figcaption>Simulated camera input, crack highlight, and binary mask.</figcaption>
+      </figure>
+      <p>With the same four inspection targets, the modified A* route used 16 waypoints versus 97 for the baseline. Final CrackMamba with post-processing reached macro Dice 0.5502 and Boundary F1 0.6311 on 60 weakly labeled test images.</p>
+      <p class="note">These results describe a simulation and research prototype, not field performance or compliance with engineering inspection standards.</p>
+      <a href="https://github.com/langdi123/uav_crack_inspection/releases/download/v0.6.1/uav-crack-inspection-v0.6.1-gazebo-flight-demo.mp4">Download the 60-second simulation demo</a>
+    </section>
+  </main>
+  <footer class="wrap"><a href="https://github.com/langdi123/uav_crack_inspection">GitHub repository</a> · <a href="https://github.com/langdi123/uav_crack_inspection/blob/main/LICENSE">Apache-2.0</a></footer>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # UAV Bridge Crack Inspection
 
+中文 · [English](README.en.md) · [项目主页](https://langdi123.github.io/uav_crack_inspection/zh.html)
+
 [![Release](https://img.shields.io/github/v/release/langdi123/uav_crack_inspection)](https://github.com/langdi123/uav_crack_inspection/releases/latest)
 [![Tests](https://github.com/langdi123/uav_crack_inspection/actions/workflows/tests.yml/badge.svg)](https://github.com/langdi123/uav_crack_inspection/actions/workflows/tests.yml)
 [![License](https://img.shields.io/github/license/langdi123/uav_crack_inspection)](LICENSE)
@@ -84,7 +86,7 @@ PX4 巡检：4/4 检查点完成，漏访 0，重复访问 0
 
 改进任务将航点减少 `83.5%`，规划路线缩短 `1.65%`，三轴姿态累计波动分别降低约 `18.0%`、`25.0%` 和 `18.0%`。
 
-Final CrackMamba 几何后处理版在固定 60 张现有标注测试集上的 macro Dice 为 `0.5502`，Boundary F1 为 `0.6311`。该精度满足本项目当前受控对比和仿真演示目标，但仍属于研究阶段，距离高精度工程应用有进一步提升空间。
+Final CrackMamba 几何后处理版在固定 60 张弱标签测试图上的 macro Dice 为 `0.5502`，Boundary F1 为 `0.6311`。该结果用于项目内受控比较，不是现场精度或工程验收结论。
 
 ## 项目结构
 
@@ -105,7 +107,8 @@ docs/                             模型说明和设计记录
 ### 基础 Python 环境
 
 ```bash
-cd /home/<user>/uav_crack_inspection
+git clone https://github.com/langdi123/uav_crack_inspection.git
+cd uav_crack_inspection
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -131,9 +134,9 @@ source install/setup.bash
 ### 启动 PX4 SITL 巡检
 
 ```bash
-cd /home/<user>/uav_crack_inspection
+# 从仓库根目录运行
 bash scripts/cleanup_gazebo_ros.sh
-export PX4_AUTOPILOT_DIR=/home/<user>/PX4-Autopilot
+export PX4_AUTOPILOT_DIR="$HOME/PX4-Autopilot"
 bash scripts/check_px4_sitl_env.sh
 source /opt/ros/humble/setup.bash
 source ros2_ws/install/setup.bash

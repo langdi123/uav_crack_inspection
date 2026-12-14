@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>无人机桥梁裂缝巡检 | 开源研究原型</title>
+  <meta name="description" content="面向大跨桥梁的无人机裂缝巡检研究原型，包含结构感知改进 A*、ROS 2/PX4/Gazebo 仿真、CrackMamba 分割及三维缺陷定位。">
+  <link rel="canonical" href="https://langdi123.github.io/uav_crack_inspection/zh.html">
+  <link rel="alternate" hreflang="en" href="https://langdi123.github.io/uav_crack_inspection/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://langdi123.github.io/uav_crack_inspection/zh.html">
+  <link rel="alternate" hreflang="x-default" href="https://langdi123.github.io/uav_crack_inspection/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="无人机桥梁裂缝巡检">
+  <meta property="og:description" content="从仿真飞行、到点采图到裂缝量化和三维定位。">
+  <meta property="og:url" content="https://langdi123.github.io/uav_crack_inspection/zh.html">
+  <meta property="og:image" content="https://langdi123.github.io/uav_crack_inspection/assets/social-preview.jpg">
+  <meta property="og:image:alt" content="项目名称与 Gazebo 桥梁巡检仿真截图">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top wrap">
+    <a class="brand" href="zh.html">UAV / BRIDGE INSPECTION</a>
+    <nav aria-label="语言"><a href="./" lang="en">EN</a> <span aria-current="page">中文</span></nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <p class="eyebrow">开源研究原型</p>
+        <h1 id="title">无人机桥梁<br>裂缝巡检</h1>
+        <p>从规划安全的巡检路线到定位三维空间中的裂缝，面向大跨桥梁开展可复现的仿真实验。</p>
+        <div class="links">
+          <a class="button" href="https://github.com/langdi123/uav_crack_inspection/releases/latest">下载项目</a>
+          <a href="https://github.com/langdi123/uav_crack_inspection">查看源码与文档</a>
+        </div>
+      </div>
+      <figure>
+        <img src="assets/bridge_flight_overview.jpg" width="1280" height="754" alt="无人机飞过仿真桥面，青色线指向当前引导目标">
+        <figcaption>Gazebo 仿真录屏 · 桥面巡检</figcaption>
+      </figure>
+    </section>
+    <section aria-labelledby="research">
+      <p class="eyebrow">研究内容</p>
+      <h2 id="research">一次巡检的四个环节</h2>
+      <ol class="cards">
+        <li><h3>结构感知路径规划</h3><p>在二维改进 A* 中加入多项约束，再生成三维航点并校验航段与桥梁的安全距离。</p></li>
+        <li><h3>仿真飞行与采图</h3><p>使用 ROS 2、PX4 SITL 和 Gazebo 执行任务，并在指定巡检点采集图像。</p></li>
+        <li><h3>细长裂缝分割</h3><p>以 CrackMamba 为主模型，结合拓扑、边界损失及验证集选定的几何后处理。</p></li>
+        <li><h3>量化与三维定位</h3><p>从裂缝掩码提取几何指标，并将二维结果反投影至仿真桥梁的三维空间。</p></li>
+      </ol>
+    </section>
+    <section aria-labelledby="results">
+      <p class="eyebrow">受控实验</p>
+      <h2 id="results">效果示例与实验结果</h2>
+      <figure>
+        <img src="assets/crack_detection_effect.png" width="2568" height="508" loading="lazy" alt="从左到右为仿真采图、裂缝圈注及二值掩码">
+        <figcaption>仿真采图、裂缝圈注及二值掩码。</figcaption>
+      </figure>
+      <p>在相同的 4 个巡检目标下，改进 A* 的航点数由 97 个降至 16 个。Final CrackMamba 几何后处理版在固定 60 张弱标签测试图上的 macro Dice 为 0.5502，Boundary F1 为 0.6311。</p>
+      <p class="note">以上为研究原型和仿真结果，不代表真实外场性能，也不作为工程验收依据。</p>
+      <a href="https://github.com/langdi123/uav_crack_inspection/releases/download/v0.6.1/uav-crack-inspection-v0.6.1-gazebo-flight-demo.mp4">下载 60 秒仿真演示</a>
+    </section>
+  </main>
+  <footer class="wrap"><a href="https://github.com/langdi123/uav_crack_inspection">GitHub 仓库</a> · <a href="https://github.com/langdi123/uav_crack_inspection/blob/main/LICENSE">Apache-2.0</a></footer>
+</body>
+</html>
