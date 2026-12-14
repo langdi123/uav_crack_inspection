@@ -158,7 +158,7 @@ ros2 topic echo /uav/guidance/carrot_ned
 ros2 topic echo /uav/guidance/status
 ```
 
-For `v0.6.0`, code tests and package build are complete, but the full PX4 SITL flight remains a manual acceptance item. Verify no orange sphere or fixed route, one live cyan UAV-to-Carrot line, no fixed endpoint offset, and four unique inspection visits before completing return, `NAV_LAND`, landing, and disarm.
+The full `v0.6.0` PX4 SITL flight was manually accepted on 2026-07-04. Repeated runs should still verify that there is no orange sphere or fixed route, that one live cyan UAV-to-Carrot line has no fixed endpoint offset, and that four unique inspection visits complete before return, `NAV_LAND`, landing, and disarm.
 
 For a dry-run waypoint demo without PX4 odometry:
 

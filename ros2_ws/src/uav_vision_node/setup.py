@@ -6,7 +6,7 @@ package_name = 'uav_vision_node'
 
 setup(
     name=package_name,
-    version='0.0.0',
+    version='0.6.0',
     packages=find_packages(exclude=['test']),
     data_files=[
         ('share/ament_index/resource_index/packages',
@@ -24,7 +24,7 @@ setup(
     zip_safe=True,
     maintainer='gty',
     maintainer_email='gty@todo.todo',
-    description='TODO: Package description',
+    description='ROS2/PX4/Gazebo bridge crack inspection mission package',
     license='TODO: License declaration',
     extras_require={
         'test': [

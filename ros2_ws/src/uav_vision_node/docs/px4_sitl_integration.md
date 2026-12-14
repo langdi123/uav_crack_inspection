@@ -6,7 +6,7 @@ This note describes the virtual-realistic UAV path for the bridge crack inspecti
 
 The `v0.5.5` 47-waypoint PX4 SITL mission was run successfully on 2026-06-24, including takeoff, inspection captures, return, `NAV_LAND`, landing, and disarm.
 
-`v0.6.0` adds dynamic Carrot guidance, contiguous role guidance, AABB safety fallback, invalid/stale odometry handling, a cleaned scene, and a separate display-only visualizer. The current bridge mission has 16 waypoints and four unique inspection targets: one bridge-deck feature followed by three bridge-side features, each visited once before proceeding to the goal. On 2026-06-26, 117 tests ran (116 passed and one Tiny U-Net/PyTorch environment test was skipped), the ROS2 package built successfully, and installation checks passed. The full `v0.6.0` PX4 SITL flight has not yet been manually accepted and must not be described as already run.
+`v0.6.0` adds dynamic Carrot guidance, contiguous role guidance, AABB safety fallback, invalid/stale odometry handling, a cleaned scene, and a separate display-only visualizer. The current bridge mission has 16 waypoints and four unique inspection targets: one bridge-deck feature followed by three bridge-side features, each visited once before proceeding to the goal. The full PX4 SITL mission was manually accepted on 2026-07-04, including takeoff, four inspection visits, captures, return, `NAV_LAND`, landing, and disarm. Later close-up runs also verified the project camera topic and capture chain.
 
 ## Goal
 
