@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>uav_vision_node</name>
-  <version>0.6.1</version>
+  <version>0.6.2</version>
   <description>ROS2/PX4/Gazebo bridge crack inspection mission package</description>
   <maintainer email="gty@todo.todo">gty</maintainer>
   <license>Apache-2.0</license>

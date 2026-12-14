@@ -3,8 +3,11 @@ from __future__ import annotations
 import math
 import csv
 import json
+import os
+import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -168,8 +171,15 @@ class InspectionClosedLoopTest(unittest.TestCase):
             capture_dir = self._write_capture_directory(root)
             output_dir = root / "closed_loop"
             calls: list[str] = []
+
+            def infer(context):
+                self.assertEqual(context.config.inference_python, root / "env" / "python")
+                self.assertEqual(context.config.model_dir, root / "model")
+                calls.append("infer")
+                return {"cases": 1}
+
             stages = PipelineStages(
-                infer=lambda context: calls.append("infer") or {"cases": 1},
+                infer=infer,
                 postprocess=lambda context: calls.append("postprocess")
                 or {"cases": 1},
                 quantify=lambda context: calls.append("quantify")
@@ -187,6 +197,8 @@ class InspectionClosedLoopTest(unittest.TestCase):
                     image_width=4,
                     image_height=3,
                     expected_waypoints=1,
+                    inference_python=root / "env" / "python",
+                    model_dir=root / "model",
                 ),
                 stages=stages,
             )
@@ -261,10 +273,7 @@ class InspectionClosedLoopTest(unittest.TestCase):
 
             command = build_inference_command(context)
 
-            self.assertEqual(
-                command[0],
-                "/home/gty/miniconda3/envs/uav_vision/bin/python",
-            )
+            self.assertEqual(command[0], sys.executable)
             self.assertTrue(
                 command[1].endswith("scripts/predict_crackmamba_direct.py")
             )
@@ -332,7 +341,7 @@ class InspectionClosedLoopTest(unittest.TestCase):
                 self.assertTrue(check)
                 self.assertEqual(str(Path(cwd).resolve()), str(Path.cwd().resolve()))
                 self.assertEqual(
-                    env["PYTHONPATH"].split(":")[0],
+                    env["PYTHONPATH"].split(os.pathsep)[0],
                     str(Path.cwd().resolve()),
                 )
                 output_dir = Path(command[command.index("--output-dir") + 1])
@@ -372,6 +381,28 @@ class InspectionClosedLoopTest(unittest.TestCase):
                 self.assertEqual(image.getpixel((1, 1)), 255)
                 self.assertEqual(image.getpixel((2, 1)), 255)
                 self.assertEqual(image.getpixel((3, 1)), 0)
+
+    def test_inference_command_uses_explicit_python_and_model(self) -> None:
+        from scripts.run_inspection_closed_loop import build_inference_command
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            context = self._build_context(root)
+            executable = root / "another environment" / "python"
+            model_dir = root / "trained model"
+            context = replace(
+                context,
+                config=replace(
+                    context.config, inference_python=executable, model_dir=model_dir
+                ),
+            )
+            command = build_inference_command(context)
+            self.assertEqual(command[0], str(executable))
+            self.assertEqual(command[command.index("--model-dir") + 1], str(model_dir.resolve()))
+            self.assertEqual(
+                context.config.checkpoint_path,
+                model_dir.resolve() / "fold_0" / "checkpoint_best.pth",
+            )
 
     def test_applies_frozen_geometry_config(self) -> None:
         from scripts.run_inspection_closed_loop import (

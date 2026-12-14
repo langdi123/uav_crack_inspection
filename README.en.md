@@ -39,6 +39,8 @@ python -m pip install -r requirements.txt
 python src/main.py
 ```
 
-The basic demo does not require PX4, Gazebo, or trained model weights. For the complete simulation, see the [PX4 SITL guide](ros2_ws/src/uav_vision_node/docs/px4_sitl_integration.md). For model setup, see the [CrackMamba guide](docs/model_crackmamba.md) (Chinese).
+Open `output/path_planning_visualization.html` for the route animation. The demo also saves `path_planning_baseline.png` and `crack_detection_baseline.png`. This is the image-processing baseline; it does not require PX4, Gazebo, or trained model weights.
+
+For the complete simulation, see the [PX4 SITL guide](ros2_ws/src/uav_vision_node/docs/px4_sitl_integration.md). For offline CrackMamba inference, see the [model guide](docs/model_crackmamba.md) and the [command example](README.md#运行离线闭环). Use `--model-dir` to select your model and `--inference-python` if inference runs in a separate Python environment.
 
 Project code is licensed under [Apache 2.0](LICENSE). Third-party materials retain their own terms.

@@ -39,7 +39,7 @@ class PlatformReleasePackagesTest(unittest.TestCase):
         )
 
     def test_creates_archives_with_guides_and_manifests(self) -> None:
-        from scripts.create_platform_release_packages import create_packages
+        from scripts.create_platform_release_packages import CORE_TESTS, create_packages
 
         with tempfile.TemporaryDirectory() as temporary_directory:
             output_dir = Path(temporary_directory)
@@ -65,6 +65,21 @@ class PlatformReleasePackagesTest(unittest.TestCase):
                 )
                 self.assertTrue(any(name.endswith("LICENSE") for name in names))
                 self.assertFalse(any("/ros2_ws/" in name for name in names))
+                self.assertEqual(
+                    {name.split("/", 1)[1] for name in names if "/tests/" in name},
+                    CORE_TESTS,
+                )
+                root = manifest_name.rsplit("/", 1)[0]
+                guide = archive.read(f"{root}/START_HERE.md").decode("utf-8")
+                self.assertIn(r".\.venv\Scripts\python.exe src/main.py", guide)
+                self.assertIn("path_planning_visualization.html", guide)
+
+            linux_core = next(path for path in created if "python-core-linux-macos" in path.name)
+            with tarfile.open(linux_core, "r:gz") as archive:
+                self.assertEqual(
+                    {name.split("/", 1)[1] for name in archive.getnames() if "/tests/" in name},
+                    CORE_TESTS,
+                )
 
             ubuntu_archive = next(
                 path
@@ -73,6 +88,11 @@ class PlatformReleasePackagesTest(unittest.TestCase):
             )
             with tarfile.open(ubuntu_archive, "r:gz") as archive:
                 names = archive.getnames()
+                root = names[0].split("/")[0]
+                guide = archive.extractfile(f"{root}/START_HERE.md").read().decode("utf-8")
+                self.assertIn(f"{root}/tests/test_gazebo_bridge_scene.py", names)
+                self.assertNotIn(f"{root}/tests/test_platform_release_packages.py", names)
+                self.assertRegex(guide, r"checkout --detach [0-9a-f]{40}\b")
                 self.assertTrue(
                     any(
                         name.endswith(

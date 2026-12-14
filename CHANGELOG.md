@@ -2,6 +2,12 @@
 
 本文件记录公开版本的主要变化。
 
+## [v0.6.2] - 2026-12-14
+
+- Python 核心下载包仅附带可独立运行的测试；四个平台包均补充首跑命令和预期输出。
+- Ubuntu 与 WSL2 包补充锁定的 PX4 消息依赖及构建步骤。
+- CrackMamba 离线推理默认使用当前 Python，并支持显式指定推理环境和模型目录。
+
 ## [v0.6.1] - 2026-12-14
 
 - 采用 Apache License 2.0，并补齐公开协作、自动测试与安全报告流程。
@@ -20,3 +26,4 @@
 
 [v0.6.0]: https://github.com/langdi123/uav_crack_inspection/releases/tag/v0.6.0
 [v0.6.1]: https://github.com/langdi123/uav_crack_inspection/releases/tag/v0.6.1
+[v0.6.2]: https://github.com/langdi123/uav_crack_inspection/releases/tag/v0.6.2

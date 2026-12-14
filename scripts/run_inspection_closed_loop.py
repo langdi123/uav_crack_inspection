@@ -9,7 +9,7 @@ import math
 import os
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable
 
@@ -29,9 +29,6 @@ from src.evaluation.simulated_bridge_crack_refinement import (  # noqa: E402
 from src.evaluation.segmentation_metrics import skeletonize  # noqa: E402
 
 
-UAV_VISION_PYTHON = Path(
-    "/home/gty/miniconda3/envs/uav_vision/bin/python"
-)
 FINAL_MODEL_DIR = (
     PROJECT_ROOT
     / "crackmamba_workspace"
@@ -78,6 +75,12 @@ class ClosedLoopConfig:
     inspection_roi: tuple[float, float, float, float] = (
         DEFAULT_INSPECTION_ROI
     )
+    inference_python: Path = Path(sys.executable)
+    model_dir: Path = FINAL_MODEL_DIR
+
+    @property
+    def checkpoint_path(self) -> Path:
+        return self.model_dir.expanduser().resolve() / "fold_0" / "checkpoint_best.pth"
 
 
 @dataclass(frozen=True)
@@ -342,22 +345,7 @@ def run_closed_loop(
         inspection_roi=config.inspection_roi,
     )
     context = PipelineContext(
-        config=ClosedLoopConfig(
-            capture_dir=capture_dir,
-            output_dir=output_dir,
-            image_width=config.image_width,
-            image_height=config.image_height,
-            expected_waypoints=config.expected_waypoints,
-            model_input_size=config.model_input_size,
-            max_foreground_ratio=config.max_foreground_ratio,
-            min_normalized_skeleton_length=(
-                config.min_normalized_skeleton_length
-            ),
-            max_normalized_skeleton_length=(
-                config.max_normalized_skeleton_length
-            ),
-            inspection_roi=config.inspection_roi,
-        ),
+        config=replace(config, capture_dir=capture_dir, output_dir=output_dir),
         captures=tuple(captures),
         input_dir=input_dir,
         pack_dir=pack_dir,
@@ -410,14 +398,15 @@ def write_json(path: Path, value: object) -> None:
 
 def build_inference_command(context: PipelineContext) -> list[str]:
     return [
-        str(UAV_VISION_PYTHON),
+        # Preserve the virtual environment's Python symlink.
+        str(context.config.inference_python.expanduser().absolute()),
         str(PROJECT_ROOT / "scripts" / "predict_crackmamba_direct.py"),
         "--input-dir",
         str(context.input_dir),
         "--output-dir",
         str(context.config.output_dir / "native_predictions"),
         "--model-dir",
-        str(FINAL_MODEL_DIR),
+        str(context.config.checkpoint_path.parent.parent),
         "--checkpoint-name",
         "checkpoint_best.pth",
         "--device",
@@ -756,7 +745,7 @@ def run_final_inference(
         )
     return {
         **summary,
-        "checkpoint": str(FINAL_MODEL_DIR / "fold_0" / "checkpoint_best.pth"),
+        "checkpoint": str(context.config.checkpoint_path),
         "raw_prediction_dir": str(raw_dir),
         "normalized_foreground_pixels": foreground_pixels,
     }
@@ -1012,6 +1001,18 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=DEFAULT_OUTPUT_DIR,
     )
+    parser.add_argument(
+        "--inference-python",
+        type=Path,
+        default=Path(sys.executable),
+        help="Path to the CrackMamba environment's Python (default: current Python).",
+    )
+    parser.add_argument(
+        "--model-dir",
+        type=Path,
+        default=FINAL_MODEL_DIR,
+        help="Model directory containing dataset.json, plans.json, and fold_0/checkpoint_best.pth.",
+    )
     parser.add_argument("--image-width", type=int, default=848)
     parser.add_argument("--image-height", type=int, default=480)
     parser.add_argument("--expected-waypoints", type=int, default=4)
@@ -1039,6 +1040,8 @@ def main() -> None:
             image_height=args.image_height,
             expected_waypoints=args.expected_waypoints,
             model_input_size=args.model_input_size,
+            inference_python=args.inference_python,
+            model_dir=args.model_dir,
             max_foreground_ratio=args.max_foreground_ratio,
             max_normalized_skeleton_length=(
                 args.max_normalized_skeleton_length

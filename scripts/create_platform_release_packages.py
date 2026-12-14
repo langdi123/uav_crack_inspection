@@ -16,6 +16,14 @@ from typing import Callable
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+CORE_TESTS = frozenset({
+    "tests/test_bridge_obstacles.py",
+    "tests/test_crack_engineering_quantification.py",
+    "tests/test_crack_geometry_postprocessing.py",
+    "tests/test_segmentation_model_comparison.py",
+    "tests/test_simulated_bridge_crack_refinement.py",
+    "tests/test_waypoint_3d_export.py",
+})
 
 
 @dataclass(frozen=True)
@@ -57,6 +65,7 @@ def full_source(path: str) -> bool:
         path.startswith(".github/")
         or path == "AGENTS.md"
         or path == ".gitmodules"
+        or path == "tests/test_platform_release_packages.py"  # Needs Git metadata.
     )
 
 
@@ -65,41 +74,62 @@ def python_core(path: str) -> bool:
         return False
     if path.startswith("ros2_ws/"):
         return False
+    if path.startswith("tests/"):
+        return path in CORE_TESTS
     if path.startswith("scripts/") and path.endswith(".sh"):
         return False
     return True
 
 
-def start_guide(spec: PackageSpec, version: str) -> str:
+def start_guide(spec: PackageSpec, version: str, px4_msgs_revision: str) -> str:
     capability_lines = "\n".join(
         f"- {item}" for item in spec.capabilities
     )
     limitation_lines = "\n".join(
         f"- {item}" for item in spec.limitations
     )
-    if spec.slug == "windows11-wsl2":
-        quick_start = """```bash
-# 在 WSL2 Ubuntu 22.04 终端中运行，不要在 PowerShell 中运行
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-source /opt/ros/humble/setup.bash
-cd ros2_ws && colcon build --packages-select uav_vision_node --symlink-install
-```"""
-    elif spec.slug == "python-core-windows":
+    if spec.slug == "python-core-windows":
         quick_start = """```powershell
 py -3.10 -m venv .venv
-.venv\\Scripts\\Activate.ps1
-python -m pip install -r requirements.txt
-python src/main.py
+.\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt
+.\\.venv\\Scripts\\python.exe src/main.py
+```"""
+        tests = """```powershell
+.\\.venv\\Scripts\\python.exe -m pip install pytest
+.\\.venv\\Scripts\\python.exe -m pytest tests -q
 ```"""
     else:
         quick_start = """```bash
 python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python src/main.py
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python src/main.py
 ```"""
+        test_dependencies = "pytest" if spec.slug.startswith("python-core-") else "pytest python-docx"
+        tests = f"""```bash
+.venv/bin/python -m pip install {test_dependencies}
+.venv/bin/python -m pytest tests -q
+```"""
+    platform_note = (
+        "请在 WSL2 的 Ubuntu 22.04 终端中执行，不要在 Windows PowerShell 中执行。\n\n"
+        if spec.slug == "windows11-wsl2" else ""
+    )
+    simulation = ""
+    if not spec.slug.startswith("python-core-"):
+        simulation = f"""
+## ROS2 / PX4 仿真
+
+已安装 ROS 2 Humble、colcon 及相关依赖后，从解压目录获取项目锁定的 PX4 消息定义并构建：
+
+```bash
+git clone https://github.com/PX4/px4_msgs.git ros2_ws/src/px4_msgs
+git -C ros2_ws/src/px4_msgs checkout --detach {px4_msgs_revision}
+source /opt/ros/humble/setup.bash
+cd ros2_ws
+colcon build --packages-up-to uav_vision_node --symlink-install
+```
+
+飞行前还需安装 PX4、Gazebo 和 DDS 桥接；见 [PX4 SITL 指南](ros2_ws/src/uav_vision_node/docs/px4_sitl_integration.md)。
+"""
     return f"""# {spec.title}
 
 版本：`v{version}`
@@ -114,10 +144,18 @@ python src/main.py
 
 {limitation_lines}
 
-## 快速开始
+## 第一次运行
+
+{platform_note}先进入解压后的项目根目录（含 `requirements.txt`），运行基础演示。不需要 ROS2 或模型权重：
 
 {quick_start}
 
+成功后在 `output/` 中可看到 `path_planning_baseline.png`、`path_planning_visualization.html` 和 `crack_detection_baseline.png`。这里的裂缝检测是传统图像处理基线，不是 CrackMamba。
+
+## 验证包内测试
+
+{tests}
+{simulation}
 完整说明见 `README.md` 和 `docs/platform_support.md`。PX4、px4_msgs、CrackMamba 权重及大型数据集不随发行包分发。
 """
 
@@ -257,6 +295,11 @@ def create_packages(version: str, output_dir: Path) -> tuple[Path, ...]:
     output_dir.mkdir(parents=True, exist_ok=True)
     tracked = tracked_regular_files()
     commit = current_commit()
+    px4_msgs_revision = subprocess.check_output(
+        ["git", "rev-parse", f"{commit}:ros2_ws/src/px4_msgs"],
+        cwd=PROJECT_ROOT,
+        text=True,
+    ).strip()
     created: list[Path] = []
     for spec in package_specs():
         selected = tuple(path for path in tracked if spec.selector(path))
@@ -264,7 +307,7 @@ def create_packages(version: str, output_dir: Path) -> tuple[Path, ...]:
         suffix = ".zip" if spec.archive_format == "zip" else ".tar.gz"
         archive_path = output_dir / f"{root_name}{suffix}"
         extras = {
-            "START_HERE.md": start_guide(spec, version),
+            "START_HERE.md": start_guide(spec, version, px4_msgs_revision),
             "PACKAGE_MANIFEST.json": manifest(spec, version, commit),
         }
         if spec.archive_format == "zip":

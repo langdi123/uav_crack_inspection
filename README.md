@@ -38,7 +38,7 @@
 
 ## 当前版本
 
-`v0.6.1`，仓库状态更新于 `2026-12-14`。
+`v0.6.2`，仓库状态更新于 `2026-12-14`。
 
 已完成：
 
@@ -53,7 +53,7 @@
 当前验证：
 
 ```text
-项目测试：204 passed，26 skipped，49 subtests passed
+项目测试：205 passed，26 skipped，49 subtests passed
 ROS2 构建：uav_vision_node build passed
 PX4 巡检：4/4 检查点完成，漏访 0，重复访问 0
 ```
@@ -115,6 +115,8 @@ pip install -r requirements.txt
 python src/main.py
 ```
 
+成功后打开 `output/path_planning_visualization.html` 查看路径动画；另有 `path_planning_baseline.png` 和 `crack_detection_baseline.png`。这是不需要模型权重的基础演示，不是 CrackMamba 推理。
+
 ### 生成三维任务和场景
 
 ```bash
@@ -124,10 +126,13 @@ python scripts/generate_bridge_gazebo_scene.py
 
 ### 构建 ROS2 包
 
+以下针对 Git 克隆的目录；使用 Release 压缩包时请按包内 `START_HERE.md` 获取 PX4 消息依赖。
+
 ```bash
+git submodule update --init -- ros2_ws/src/px4_msgs
 source /opt/ros/humble/setup.bash
 cd ros2_ws
-colcon build --packages-select uav_vision_node --symlink-install
+colcon build --packages-up-to uav_vision_node --symlink-install
 source install/setup.bash
 ```
 
@@ -151,13 +156,16 @@ ros2 launch uav_vision_node bridge_realtime_flight.launch.py
 
 ### 运行离线闭环
 
-提供 CrackMamba 环境和 checkpoint 后：
+准备好支持 CrackMamba 的 Python 环境、CUDA、采集目录和模型文件（`dataset.json`、`plans.json`、`fold_0/checkpoint_best.pth`）。在仓库根目录运行：
 
 ```bash
 python scripts/run_inspection_closed_loop.py \
-  --capture-dir output/uav_inspection_captures_px4 \
+  --capture-dir output/uav_inspection_captures_px4_sitl \
+  --model-dir /path/to/trained-model \
   --output-dir output/inspection_closed_loop
 ```
+
+默认用当前 Python 做推理；若推理依赖在独立环境，可加 `--inference-python /path/to/env/bin/python`。模型文件仅从可信来源获取。
 
 ## 结果边界
 
@@ -183,7 +191,7 @@ python scripts/run_inspection_closed_loop.py \
 
 ## 下载
 
-- [按系统选择 v0.6.1 下载包](https://github.com/langdi123/uav_crack_inspection/releases/tag/v0.6.1)
+- [按系统选择最新版下载包](https://github.com/langdi123/uav_crack_inspection/releases/latest)
 - [下载 main 分支最新源码](https://github.com/langdi123/uav_crack_inspection/archive/refs/heads/main.zip)
 
 平台能力说明见 [系统支持与下载说明](docs/platform_support.md)。完整 ROS2/PX4/Gazebo 仿真推荐 Ubuntu 22.04 或 Windows 10/11 的 WSL2；Windows 原生和 macOS 包面向 Python 核心功能。
