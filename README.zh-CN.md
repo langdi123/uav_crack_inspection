@@ -144,21 +144,7 @@ source install/setup.bash
 
 ### 启动 PX4 SITL 巡检
 
-```bash
-# 从仓库根目录运行
-bash scripts/cleanup_gazebo_ros.sh
-export PX4_AUTOPILOT_DIR="$HOME/PX4-Autopilot"
-bash scripts/check_px4_sitl_env.sh
-source /opt/ros/humble/setup.bash
-source ros2_ws/install/setup.bash
-ros2 launch uav_vision_node bridge_px4_sitl.launch.py
-```
-
-无 PX4 环境时可运行 fallback：
-
-```bash
-ros2 launch uav_vision_node bridge_realtime_flight.launch.py
-```
+按 [PX4 SITL 指南](ros2_ws/src/uav_vision_node/docs/px4_sitl_integration.md) 检查环境、生成航点并启动。指南也提供不依赖 PX4 的 Gazebo 保底演示。
 
 ### 运行离线闭环
 

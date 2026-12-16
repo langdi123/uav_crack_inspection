@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PX4_AUTOPILOT_DIR="${PX4_AUTOPILOT_DIR:-/home/gty/PX4-Autopilot}"
+PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+PX4_AUTOPILOT_DIR="${PX4_AUTOPILOT_DIR:-$HOME/PX4-Autopilot}"
 PX4_BIN="$PX4_AUTOPILOT_DIR/build/px4_sitl_default/bin/px4"
 PX4_CLASSIC_MODEL="$PX4_AUTOPILOT_DIR/Tools/simulation/gazebo-classic/sitl_gazebo-classic/models/iris_depth_camera/iris_depth_camera.sdf"
 
@@ -55,18 +56,25 @@ fi
 
 echo
 echo "Expected launch command:"
-echo "  cd /home/gty/Projects/uav_crack_inspection"
+printf '  cd %q\n' "$PROJECT_ROOT"
 echo "  source /opt/ros/humble/setup.bash"
 echo "  source ros2_ws/install/setup.bash"
-echo "  export PX4_AUTOPILOT_DIR=\"$PX4_AUTOPILOT_DIR\""
-echo "  ros2 launch uav_vision_node bridge_px4_sitl.launch.py"
+printf '  ros2 launch uav_vision_node bridge_px4_sitl.launch.py %q %q %q %q\n' \
+  "px4_root:=$PX4_AUTOPILOT_DIR" \
+  "waypoint_json:=$PROJECT_ROOT/output/inspection_waypoints_3d.json" \
+  "capture_dir:=$PROJECT_ROOT/output/uav_inspection_captures_px4_sitl" \
+  "experiment_dir:=$PROJECT_ROOT/output/flight_execution_minimal/run_01"
 echo
 echo "After launch, inspect the PX4/ROS2 bridge with:"
 echo "  ros2 topic list | grep fmu"
 echo "  ros2 topic echo /fmu/out/vehicle_odometry --once"
 echo
 echo "Fallback demo if PX4 SITL is unavailable:"
-echo "  cd /home/gty/Projects/uav_crack_inspection"
-echo "  ros2 launch uav_vision_node bridge_realtime_flight.launch.py"
+printf '  cd %q\n' "$PROJECT_ROOT"
+echo "  source /opt/ros/humble/setup.bash"
+echo "  source ros2_ws/install/setup.bash"
+printf '  ros2 launch uav_vision_node bridge_realtime_flight.launch.py %q %q\n' \
+  "waypoint_json:=$PROJECT_ROOT/output/inspection_waypoints_3d.json" \
+  "capture_dir:=$PROJECT_ROOT/output/uav_inspection_captures"
 
 exit "$missing"

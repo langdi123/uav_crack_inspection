@@ -25,10 +25,10 @@ path still uses the Gazebo `set_entity_state` driver and should be kept for defe
 
 ## Environment Check
 
-Run:
+Run from the repository root on Ubuntu 22.04 or WSL2 Ubuntu 22.04 with a working graphical display. Install ROS 2 Humble, colcon, Gazebo Classic 11 with its ROS plugins, Micro XRCE-DDS Agent, and a compatible PX4 checkout already built for Gazebo Classic.
 
 ```bash
-cd /home/gty/Projects/uav_crack_inspection
+export PX4_AUTOPILOT_DIR="$HOME/PX4-Autopilot"  # Adjust to your checkout.
 bash scripts/check_px4_sitl_env.sh
 ```
 
@@ -38,41 +38,40 @@ The script checks:
 - `build/px4_sitl_default/bin/px4`
 - `MicroXRCEAgent`
 - ROS2 Humble setup
-- `ros2 topic list` hints for `/fmu/*` topics
+- Gazebo and the PX4 Gazebo Classic model files
+
+Passing this preflight check does not verify flight or DDS connectivity. Check the ROS topics after launch.
 
 ## Launch
 
+From the repository root, initialize the message dependency and export the mission (use the Python environment created in the project README). If using a release archive instead of a Git checkout, follow its `START_HERE.md` for the pinned `px4_msgs` dependency.
+
 ```bash
-cd /home/gty/Projects/uav_crack_inspection
-bash scripts/cleanup_gazebo_ros.sh
+git submodule update --init -- ros2_ws/src/px4_msgs
+.venv/bin/python scripts/export_inspection_waypoints_3d.py
 source /opt/ros/humble/setup.bash
-cd ros2_ws
-colcon build --packages-select uav_vision_node --symlink-install
-source install/setup.bash
-cd ..
-export PX4_AUTOPILOT_DIR=/home/gty/PX4-Autopilot
-bash scripts/check_px4_sitl_env.sh
-ros2 launch uav_vision_node bridge_px4_sitl.launch.py
+(cd ros2_ws && colcon build --packages-up-to uav_vision_node --symlink-install)
+source ros2_ws/install/setup.bash
 ```
 
-The simulator path is Gazebo Classic 11 with PX4's `iris_depth_camera` model embedded in `bridge_inspection_px4.world`. The baseline path was verified for `v0.5.5`; the new `v0.6.0` behavior still requires manual flight acceptance.
-
-Important launch arguments:
+With the prerequisites in place, launch using explicit paths so the example works from any checkout:
 
 ```bash
-cd /home/gty/Projects/uav_crack_inspection
 ros2 launch uav_vision_node bridge_px4_sitl.launch.py \
-  px4_root:=/home/gty/PX4-Autopilot \
-  px4_model:=iris_depth_camera \
-  waypoint_json:=/home/gty/Projects/uav_crack_inspection/output/inspection_waypoints_3d.json \
-  capture_dir:=/home/gty/Projects/uav_crack_inspection/output/uav_inspection_captures_px4_sitl
+  "px4_root:=$PX4_AUTOPILOT_DIR" \
+  "waypoint_json:=$PWD/output/inspection_waypoints_3d.json" \
+  "capture_dir:=$PWD/output/uav_inspection_captures_px4_sitl" \
+  "experiment_dir:=$PWD/output/flight_execution_minimal/run_01"
 ```
+
+The default PX4 model is `iris_depth_camera`; the project installs its own inspection camera model. See the version status above for recorded flight validation.
 
 - `px4_root`: PX4-Autopilot root containing `build/px4_sitl_default`.
 - `px4_model`: Gazebo Classic model suffix; default `iris_depth_camera`.
 - `world_path`: bridge PX4 world without the fallback placeholder UAV.
 - `waypoint_json`: exported 3D mission.
 - `capture_dir`: PX4 camera and analyzer output directory.
+- `experiment_dir`: Flight recorder output directory. Use a new directory to keep each run separate.
 
 Planner parameters set by both main launches include:
 
@@ -110,20 +109,21 @@ The PX4 launch sets `origin_ned=[7.0, 7.0, -0.06]` because PX4 odometry and setp
 
 ## Fallback
 
-If PX4 SITL or MicroXRCEAgent is unavailable, run the stable fallback:
+If PX4 SITL or MicroXRCEAgent is unavailable, run the fallback from the repository root after building the ROS 2 workspace:
 
 ```bash
-cd /home/gty/Projects/uav_crack_inspection
 source /opt/ros/humble/setup.bash
 source ros2_ws/install/setup.bash
-ros2 launch uav_vision_node bridge_realtime_flight.launch.py
+ros2 launch uav_vision_node bridge_realtime_flight.launch.py \
+  "waypoint_json:=$PWD/output/inspection_waypoints_3d.json" \
+  "capture_dir:=$PWD/output/uav_inspection_captures"
 ```
 
-That fallback keeps the same planner/analyzer outputs and is suitable for a defense demo.
+The fallback uses Gazebo's entity-state driver; it is not a PX4 flight-dynamics test.
 
 ## Manual Acceptance Checklist
 
-1. Run cleanup, source ROS2, build, and source the local install.
+1. Stop any previous simulation, check the environment, build, and source the local install.
 2. Start `bridge_px4_sitl.launch.py`.
 3. Confirm there is no orange Carrot sphere, fixed route preview, or legacy blue route column.
 4. Confirm one cyan line follows from the moving UAV to its currently tracked Carrot without a fixed origin offset.
@@ -135,10 +135,13 @@ That fallback keeps the same planner/analyzer outputs and is suitable for a defe
 To preserve a log without creating a package:
 
 ```bash
-cd /home/gty/Projects/uav_crack_inspection
 mkdir -p output/logs
 ros2 launch uav_vision_node bridge_px4_sitl.launch.py \
-  2>&1 | tee output/logs/v0.6.0_px4_sitl_acceptance.log
+  "px4_root:=$PX4_AUTOPILOT_DIR" \
+  "waypoint_json:=$PWD/output/inspection_waypoints_3d.json" \
+  "capture_dir:=$PWD/output/uav_inspection_captures_px4_sitl" \
+  "experiment_dir:=$PWD/output/flight_execution_minimal/run_01" \
+  2>&1 | tee output/logs/px4_sitl_acceptance.log
 ```
 
 `scripts/package_px4_sitl_demo.py` remains available for an explicitly requested delivery bundle. It is not a default validation step, and routine verification does not require a ZIP.

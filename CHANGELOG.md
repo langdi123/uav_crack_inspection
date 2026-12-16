@@ -5,6 +5,7 @@
 ## Unreleased
 
 - 加入一帧仿真采图及其掩码、参考数值和 CPU 量化脚本，支持在无模型权重的环境中复算像素尺寸。
+- **2026-12-16 — Maintenance:** Updated the PX4 SITL guide and environment checker to use checkout-relative paths and explicit launch arguments. Verified the public project pages and release links, the local environment check, both launch argument lists, and the 16-waypoint export. Local tests: 206 passed, 26 skipped. No flight simulation was run for this check.
 
 ## [v0.6.2] - 2026-12-14
 
