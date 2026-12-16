@@ -72,12 +72,22 @@ class PlatformReleasePackagesTest(unittest.TestCase):
                 root = manifest_name.rsplit("/", 1)[0]
                 guide = archive.read(f"{root}/START_HERE.md").decode("utf-8")
                 self.assertIn(r".\.venv\Scripts\python.exe src/main.py", guide)
+                self.assertIn(
+                    r".\.venv\Scripts\python.exe scripts/run_crack_measurement_demo.py",
+                    guide,
+                )
+                self.assertIn(f"{root}/examples/crack_measurement/mask.png", names)
                 self.assertIn("path_planning_visualization.html", guide)
 
             linux_core = next(path for path in created if "python-core-linux-macos" in path.name)
             with tarfile.open(linux_core, "r:gz") as archive:
+                names = archive.getnames()
+                root = names[0].split("/")[0]
+                guide = archive.extractfile(f"{root}/START_HERE.md").read().decode("utf-8")
+                self.assertIn(".venv/bin/python scripts/run_crack_measurement_demo.py", guide)
+                self.assertIn(f"{root}/examples/crack_measurement/expected.json", names)
                 self.assertEqual(
-                    {name.split("/", 1)[1] for name in archive.getnames() if "/tests/" in name},
+                    {name.split("/", 1)[1] for name in names if "/tests/" in name},
                     CORE_TESTS,
                 )
 

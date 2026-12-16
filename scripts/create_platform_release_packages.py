@@ -88,7 +88,9 @@ def start_guide(spec: PackageSpec, version: str, px4_msgs_revision: str) -> str:
     limitation_lines = "\n".join(
         f"- {item}" for item in spec.limitations
     )
+    demo_script = "scripts/run_crack_measurement_demo.py"
     if spec.slug == "python-core-windows":
+        measurement_command = rf".\.venv\Scripts\python.exe {demo_script}"
         quick_start = """```powershell
 py -3.10 -m venv .venv
 .\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt
@@ -99,6 +101,7 @@ py -3.10 -m venv .venv
 .\\.venv\\Scripts\\python.exe -m pytest tests -q
 ```"""
     else:
+        measurement_command = f".venv/bin/python {demo_script}"
         quick_start = """```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
@@ -151,6 +154,16 @@ colcon build --packages-up-to uav_vision_node --symlink-install
 {quick_start}
 
 成功后在 `output/` 中可看到 `path_planning_baseline.png`、`path_planning_visualization.html` 和 `crack_detection_baseline.png`。这里的裂缝检测是传统图像处理基线，不是 CrackMamba。
+
+## Reproduce a crack measurement on CPU
+
+From the package root, after installing the requirements above:
+
+```
+{measurement_command}
+```
+
+Open `output/crack_measurement_demo/` for the CSV, JSON and overlay. This example measures an existing simulation mask in pixels; it does not run model inference or require a GPU. See the [sample and expected results](examples/crack_measurement/README.md).
 
 ## 验证包内测试
 

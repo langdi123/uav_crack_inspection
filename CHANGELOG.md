@@ -2,9 +2,10 @@
 
 本文件记录公开版本的主要变化。
 
-## Unreleased
+## [v0.6.3] - 2026-12-16
 
-- 加入一帧仿真采图及其掩码、参考数值和 CPU 量化脚本，支持在无模型权重的环境中复算像素尺寸。
+- Bundle a Gazebo capture, its existing crack mask, and a CPU measurement example with reference values in all platform packages.
+- Make English the default project introduction and keep a separate Chinese guide.
 - **2026-12-16 — Maintenance:** Updated the PX4 SITL guide and environment checker to use checkout-relative paths and explicit launch arguments. Verified the public project pages and release links, the local environment check, both launch argument lists, and the 16-waypoint export. Local tests: 206 passed, 26 skipped. No flight simulation was run for this check.
 
 ## [v0.6.2] - 2026-12-14
@@ -33,3 +34,4 @@
 [v0.6.0]: https://github.com/langdi123/uav_crack_inspection/releases/tag/v0.6.0
 [v0.6.1]: https://github.com/langdi123/uav_crack_inspection/releases/tag/v0.6.1
 [v0.6.2]: https://github.com/langdi123/uav_crack_inspection/releases/tag/v0.6.2
+[v0.6.3]: https://github.com/langdi123/uav_crack_inspection/releases/tag/v0.6.3

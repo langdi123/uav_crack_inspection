@@ -36,7 +36,7 @@
 
 ## 当前版本
 
-`v0.6.2`，仓库状态更新于 `2026-12-14`。
+`v0.6.3`，仓库状态更新于 `2026-12-16`。
 
 已完成：
 
@@ -51,7 +51,7 @@
 当前验证：
 
 ```text
-项目测试：205 passed，26 skipped，49 subtests passed
+项目测试：206 passed，26 skipped，61 subtests passed
 ROS2 构建：uav_vision_node build passed
 PX4 巡检：4/4 检查点完成，漏访 0，重复访问 0
 ```

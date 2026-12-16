@@ -6,7 +6,7 @@ package_name = 'uav_vision_node'
 
 setup(
     name=package_name,
-    version='0.6.2',
+    version='0.6.3',
     packages=find_packages(exclude=['test']),
     data_files=[
         ('share/ament_index/resource_index/packages',
