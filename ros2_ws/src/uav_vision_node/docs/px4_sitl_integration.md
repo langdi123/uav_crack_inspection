@@ -54,7 +54,7 @@ source /opt/ros/humble/setup.bash
 source ros2_ws/install/setup.bash
 ```
 
-With the prerequisites in place, launch using explicit paths so the example works from any checkout:
+With the prerequisites in place, launch from the repository. The launch files locate their checkout automatically; PX4 defaults to `PX4_AUTOPILOT_DIR`, or `$HOME/PX4-Autopilot` if unset. Explicit arguments can still override these defaults:
 
 ```bash
 ros2 launch uav_vision_node bridge_px4_sitl.launch.py \

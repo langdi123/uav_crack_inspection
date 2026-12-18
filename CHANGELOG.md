@@ -2,6 +2,10 @@
 
 本文件记录公开版本的主要变化。
 
+## Unreleased
+
+- **2026-12-18 — Maintenance:** Removed developer-specific default paths from the three bridge mission launch files. The launchers locate their source or colcon checkout automatically, and PX4 respects the `PX4_AUTOPILOT_DIR` environment variable. Verified the three ROS 2 launch argument lists from a relocated directory containing spaces, rebuilt the ROS 2 package, and passed 207 local tests (26 skipped). No new flight run or model training was performed.
+
 ## [v0.6.3] - 2026-12-16
 
 - Bundle a Gazebo capture, its existing crack mask, and a CPU measurement example with reference values in all platform packages.

@@ -5,6 +5,7 @@ dynamics while the existing planner/analyzer keep the inspection data pipeline.
 The older bridge_realtime_flight.launch.py remains the fallback demo.
 """
 
+import os
 from pathlib import Path
 
 from launch import LaunchDescription
@@ -12,9 +13,10 @@ from launch.actions import DeclareLaunchArgument, ExecuteProcess, TimerAction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
+from uav_vision_node.project_paths import find_project_root
 
 
-PROJECT_ROOT = Path("/home/gty/Projects/uav_crack_inspection")
+PROJECT_ROOT = find_project_root(__file__)
 
 
 def generate_launch_description():
@@ -160,7 +162,7 @@ def generate_launch_description():
         [
             DeclareLaunchArgument(
                 "px4_root",
-                default_value="/home/gty/PX4-Autopilot",
+                default_value=os.environ.get("PX4_AUTOPILOT_DIR") or str(Path.home() / "PX4-Autopilot"),
                 description="PX4_AUTOPILOT_DIR containing build/px4_sitl_default/bin/px4.",
             ),
             DeclareLaunchArgument(

@@ -7,9 +7,10 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
 from pathlib import Path
+from uav_vision_node.project_paths import find_project_root
 
 
-PROJECT_ROOT = Path("/home/gty/Projects/uav_crack_inspection")
+PROJECT_ROOT = find_project_root(__file__)
 
 
 def generate_launch_description():
